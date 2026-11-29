@@ -2,9 +2,9 @@ import logging
 import os
 import json
 import re
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple, Union
 import config
-from core.vector_store import vector_store
+from core.vector_store import vector_store, normalize_doc_names
 from core.gemini_helper import build_genai_client, run_with_model_fallback
 
 logger = logging.getLogger(__name__)
@@ -118,25 +118,39 @@ class StudyToolsService:
             logger.error(f"Error calling Gemini JSON across models {model_sequence}: {e}")
             raise e
 
-    def generate_mcqs(self, doc_name: str, count: int = 5, web_search: bool = False) -> Dict[str, Any]:
-        """Generate high-yield multiple choice questions strictly based on the document."""
-        full_text = vector_store.get_document_full_text(doc_name)
-        if not full_text:
-            return {"doc_name": doc_name, "error": f"No content found for '{doc_name}'."}
+    def _prepare_context(self, doc_name: Union[str, List[str]], max_chars: int) -> Tuple[List[str], str, str, str]:
+        """Normalize selected file names and fetch fair-budgeted content across all selected files."""
+        docs_list = normalize_doc_names(doc_name)
+        if not docs_list:
+            return [], "", "", "No documents selected. Please select at least one document."
+        display_name = ", ".join(docs_list)
+        context = vector_store.get_documents_full_text(docs_list, max_total_chars=max_chars)
+        if not context:
+            return docs_list, display_name, "", f"No content found for '{display_name}'."
+        return docs_list, display_name, context, ""
 
-        # Truncate text if very large to fit comfortably
-        context = full_text[:40000]
+    def generate_mcqs(self, doc_name: Union[str, List[str]], count: int = 5, web_search: bool = False) -> Dict[str, Any]:
+        """Generate high-yield multiple choice questions strictly based on all selected documents."""
+        docs_list, display_name, context, err = self._prepare_context(doc_name, max_chars=40000)
+        if err:
+            return {"doc_name": display_name, "doc_names": docs_list, "error": err}
+
+        multi_doc_rule = (
+            f"\n- MULTI-DOCUMENT COVERAGE: All {len(docs_list)} selected files ({display_name}) appear in CONTENT under `=== DOCUMENT: <filename> ===`. Distribute your {count} questions across ALL selected files rather than focusing on only one file."
+            if len(docs_list) > 1 else ""
+        )
+        doc_label = f"DOCUMENTS ({len(docs_list)} selected): {display_name}" if len(docs_list) > 1 else f"DOCUMENT: {display_name}"
 
         rules_block = (
-            """RULES:
-- Prioritize facts written directly in CONTENT.
+            f"""RULES:
+- Prioritize facts written directly in CONTENT.{multi_doc_rule}
 - If ANY question, option, or explanation uses external knowledge NOT explicitly written in CONTENT (for example, expanding a syllabus topic or defining an acronym not expanded in the file), you MUST set "uses_external_info": true on that question, set top-level "used_external_info": true, and write a clear "external_info_notice" explaining which questions/topics used external information from outside the uploaded file.
 - If 100% of all questions, options, and explanations come strictly from CONTENT, set "used_external_info": false and "external_info_notice": "".
 - Keep definitions and explanations simple and easy to understand.
-- Generate questions that test conceptual understanding, definitions, algorithms, or formulas mentioned in the document."""
+- Generate questions that test conceptual understanding, definitions, algorithms, or formulas mentioned in the documents."""
             if web_search else
-            """RULES (STRICT FILE-ONLY MODE - Web Search is OFF):
-- Every question, option, and explanation MUST come strictly and ONLY from facts explicitly written in CONTENT.
+            f"""RULES (STRICT FILE-ONLY MODE - Web Search is OFF):
+- Every question, option, and explanation MUST come strictly and ONLY from facts explicitly written in CONTENT.{multi_doc_rule}
 - Do NOT use any external knowledge, outside facts, or unstated definitions/expansions beyond what is literally written in CONTENT.
 - Always set "used_external_info": false, "external_info_notice": "", and "uses_external_info": false on every question.
 - Keep definitions and explanations simple and easy to understand."""
@@ -144,16 +158,16 @@ class StudyToolsService:
 
         prompt = f"""
 You are an expert exam designer and academic tutor.
-Create {count} high-quality Multiple Choice Questions (MCQs) grounded in the following study document.
+Create {count} high-quality Multiple Choice Questions (MCQs) grounded in the following study material.
 
-DOCUMENT: {doc_name}
+{doc_label}
 CONTENT:
 {context}
 
 Respond in strictly valid JSON with the following structure:
 {{
-  "doc_name": "{doc_name}",
-  "title": "Practice Quiz: {doc_name}",
+  "doc_name": "{display_name}",
+  "title": "Practice Quiz: {display_name}",
   "total_questions": {count},
   "used_external_info": false,
   "external_info_notice": "",
@@ -180,37 +194,43 @@ OUTPUT ONLY RAW JSON.
 """
         try:
             result = self._call_gemini_json(prompt, models=config.MCQ_MODELS)
-            result["doc_name"] = doc_name
+            result["doc_name"] = display_name
+            result["doc_names"] = docs_list
             return _normalize_external_info(
                 result,
                 [result.get("questions", [])],
-                "Some questions, options, or explanations use external information from outside your uploaded file.",
+                "Some questions, options, or explanations use external information from outside your uploaded files.",
                 web_search=web_search
             )
         except Exception as e:
             logger.exception("Failed to generate MCQs")
             return {
-                "doc_name": doc_name,
+                "doc_name": display_name,
+                "doc_names": docs_list,
                 "error": f"Failed to generate MCQs: {str(e)}"
             }
 
-    def generate_flashcards(self, doc_name: str, count: int = 6, web_search: bool = False) -> Dict[str, Any]:
-        """Generate active recall flashcards based on the document."""
-        full_text = vector_store.get_document_full_text(doc_name)
-        if not full_text:
-            return {"doc_name": doc_name, "error": f"No content found for '{doc_name}'."}
+    def generate_flashcards(self, doc_name: Union[str, List[str]], count: int = 6, web_search: bool = False) -> Dict[str, Any]:
+        """Generate active recall flashcards based on all selected documents."""
+        docs_list, display_name, context, err = self._prepare_context(doc_name, max_chars=40000)
+        if err:
+            return {"doc_name": display_name, "doc_names": docs_list, "error": err}
 
-        context = full_text[:40000]
+        multi_doc_rule = (
+            f"\n- MULTI-DOCUMENT COVERAGE: All {len(docs_list)} selected files ({display_name}) appear in CONTENT under `=== DOCUMENT: <filename> ===`. Create flashcards covering topics across ALL selected files rather than only one file."
+            if len(docs_list) > 1 else ""
+        )
+        doc_label = f"DOCUMENTS ({len(docs_list)} selected): {display_name}" if len(docs_list) > 1 else f"DOCUMENT: {display_name}"
 
         rules_block = (
-            """RULES:
+            f"""RULES:
 - Keep definitions short and simple to understand. Write any formulas in a simple, clear way.
-- Prioritize facts written directly in CONTENT.
+- Prioritize facts written directly in CONTENT.{multi_doc_rule}
 - If ANY card prompt or answer uses external knowledge NOT explicitly written in CONTENT (for example, defining/expanding a syllabus topic), you MUST set "uses_external_info": true on that card, set top-level "used_external_info": true, and write a clear "external_info_notice" explaining which cards/topics used external information from outside the uploaded file.
 - If 100% of all flashcards come strictly from CONTENT, set "used_external_info": false and "external_info_notice": ""."""
             if web_search else
-            """RULES (STRICT FILE-ONLY MODE - Web Search is OFF):
-- Every flashcard prompt and answer MUST come strictly and ONLY from facts, definitions, and formulas explicitly written in CONTENT.
+            f"""RULES (STRICT FILE-ONLY MODE - Web Search is OFF):
+- Every flashcard prompt and answer MUST come strictly and ONLY from facts, definitions, and formulas explicitly written in CONTENT.{multi_doc_rule}
 - Do NOT add any external knowledge, outside definitions, or explanations not written in CONTENT.
 - Always set "used_external_info": false, "external_info_notice": "", and "uses_external_info": false on every card.
 - Keep definitions short and simple to understand, and write any formulas from CONTENT in a simple, clear way."""
@@ -220,14 +240,14 @@ OUTPUT ONLY RAW JSON.
 You are an expert tutor creating active recall flashcards for students.
 Create {count} study flashcards grounded in the following notes.
 
-DOCUMENT: {doc_name}
+{doc_label}
 CONTENT:
 {context}
 
 Respond in strictly valid JSON with the following structure:
 {{
-  "doc_name": "{doc_name}",
-  "title": "Flashcard Deck: {doc_name}",
+  "doc_name": "{display_name}",
+  "title": "Flashcard Deck: {display_name}",
   "used_external_info": false,
   "external_info_notice": "",
   "flashcards": [
@@ -246,53 +266,59 @@ OUTPUT ONLY RAW JSON.
 """
         try:
             result = self._call_gemini_json(prompt, models=config.FLASHCARDS_MODELS)
-            result["doc_name"] = doc_name
+            result["doc_name"] = display_name
+            result["doc_names"] = docs_list
             return _normalize_external_info(
                 result,
                 [result.get("flashcards", [])],
-                "Some flashcards include external information from outside your uploaded file to explain or define topics.",
+                "Some flashcards include external information from outside your uploaded files to explain or define topics.",
                 web_search=web_search
             )
         except Exception as e:
             logger.exception("Failed to generate Flashcards")
             return {
-                "doc_name": doc_name,
+                "doc_name": display_name,
+                "doc_names": docs_list,
                 "error": f"Failed to generate Flashcards: {str(e)}"
             }
 
-    def generate_cheatsheet(self, doc_name: str, web_search: bool = False) -> Dict[str, Any]:
-        """Generate a high-yield exam cheat sheet with key formulas, definitions, and pitfalls."""
-        full_text = vector_store.get_document_full_text(doc_name)
-        if not full_text:
-            return {"doc_name": doc_name, "error": f"No content found for '{doc_name}'."}
+    def generate_cheatsheet(self, doc_name: Union[str, List[str]], web_search: bool = False) -> Dict[str, Any]:
+        """Generate a high-yield exam cheat sheet covering all selected documents."""
+        docs_list, display_name, context, err = self._prepare_context(doc_name, max_chars=60000)
+        if err:
+            return {"doc_name": display_name, "doc_names": docs_list, "error": err}
 
-        context = full_text[:60000]
+        multi_doc_rule = (
+            f"\n4. MULTI-DOCUMENT COVERAGE: All {len(docs_list)} selected files ({display_name}) are in CONTENT under `=== DOCUMENT: <filename> ===`. Your cheat sheet MUST include definitions, formulas/rules, pitfalls, and tips covering ALL selected files rather than only one file."
+            if len(docs_list) > 1 else ""
+        )
+        doc_label = f"DOCUMENTS ({len(docs_list)} selected): {display_name}" if len(docs_list) > 1 else f"DOCUMENT: {display_name}"
 
         rules_block = (
-            """MANDATORY RULES:
+            f"""MANDATORY RULES:
 1. SIMPLE & SHORT DEFINITIONS: Every definition in "core_definitions" MUST be short (1 crisp sentence, ~10-20 words) and written in simple, everyday language that is easy to understand without dense jargon.
-2. SIMPLE & COMPLETE FORMULAS (COVER ALL FORMULAS): In "key_formulas_or_rules", make sure ALL formulas, equations, scoring functions, recurrences, probabilities, complexity bounds, and mathematical/algorithmic rules from the document AND for every topic/algorithm named in the document are completely covered — do NOT skip any formula! Write every formula in a simple, clean, easy-to-read format with a short plain-English explanation of what the variables mean.
-3. EXTERNAL INFORMATION DISCLOSURE: Prioritize facts explicitly in CONTENT. Whenever ANY definition, formula, rule, pitfall, or tip uses external knowledge NOT literally written inside CONTENT (for example, providing a simple definition or formula for a topic/algorithm listed in a syllabus), you MUST set "uses_external_info": true on that item, set top-level "used_external_info": true, and write a clear "external_info_notice" stating that external information outside the uploaded file was used and summarizing what it supplied. If 100% of the cheat sheet comes strictly from CONTENT, set "used_external_info": false and "external_info_notice": ""."""
+2. SIMPLE & COMPLETE FORMULAS (COVER ALL FORMULAS): In "key_formulas_or_rules", make sure ALL formulas, equations, scoring functions, recurrences, probabilities, complexity bounds, and mathematical/algorithmic rules from the documents AND for every topic/algorithm named in the documents are completely covered — do NOT skip any formula! Write every formula in a simple, clean, easy-to-read format with a short plain-English explanation of what the variables mean.
+3. EXTERNAL INFORMATION DISCLOSURE: Prioritize facts explicitly in CONTENT. Whenever ANY definition, formula, rule, pitfall, or tip uses external knowledge NOT literally written inside CONTENT (for example, providing a simple definition or formula for a topic/algorithm listed in a syllabus), you MUST set "uses_external_info": true on that item, set top-level "used_external_info": true, and write a clear "external_info_notice" stating that external information outside the uploaded files was used and summarizing what it supplied. If 100% of the cheat sheet comes strictly from CONTENT, set "used_external_info": false and "external_info_notice": "".{multi_doc_rule}"""
             if web_search else
-            """MANDATORY RULES (STRICT FILE-ONLY MODE - Web Search is OFF):
+            f"""MANDATORY RULES (STRICT FILE-ONLY MODE - Web Search is OFF):
 1. STRICTLY FROM FILE ONLY: Every overview sentence, definition, formula/rule, pitfall, and quick tip MUST come strictly and ONLY from information literally written in CONTENT. Do NOT add any external information, outside definitions, or external formulas not written in CONTENT.
 2. SIMPLE & SHORT DEFINITIONS: Keep definitions in "core_definitions" short, simple, and based strictly on CONTENT.
 3. SIMPLE & COMPLETE FORMULAS FROM CONTENT: Include ALL formulas, equations, or rules that appear in CONTENT written in a simple, clear format. If CONTENT contains no explicit formulas or equations, return [] for "key_formulas_or_rules" instead of pulling formulas from outside the file.
-4. ALWAYS set "used_external_info": false, "external_info_notice": "", and "uses_external_info": false on all items."""
+4. ALWAYS set "used_external_info": false, "external_info_notice": "", and "uses_external_info": false on all items.{multi_doc_rule}"""
         )
 
         prompt = f"""
 You are an expert academic tutor creating a High-Yield Revision Cheat Sheet for students studying for an exam.
-Analyze the following document and extract essential high-yield material.
+Analyze the following material and extract essential high-yield material.
 
-DOCUMENT: {doc_name}
+{doc_label}
 CONTENT:
 {context}
 
 Respond in strictly valid JSON with the following structure:
 {{
-  "doc_name": "{doc_name}",
-  "title": "High-Yield Cheat Sheet: {doc_name}",
+  "doc_name": "{display_name}",
+  "title": "High-Yield Cheat Sheet: {display_name}",
   "used_external_info": false,
   "external_info_notice": "",
   "overview": "1-2 simple sentences summarizing the subject.",
@@ -316,17 +342,19 @@ OUTPUT ONLY RAW JSON.
 """
         try:
             result = self._call_gemini_json(prompt, models=config.CHEATSHEET_MODELS)
-            result["doc_name"] = doc_name
+            result["doc_name"] = display_name
+            result["doc_names"] = docs_list
             return _normalize_external_info(
                 result,
                 [result.get("core_definitions", []), result.get("key_formulas_or_rules", [])],
-                "Some definitions or formulas use external information from outside your uploaded file.",
+                "Some definitions or formulas use external information from outside your uploaded files.",
                 web_search=web_search
             )
         except Exception as e:
             logger.exception("Failed to generate Cheatsheet")
             return {
-                "doc_name": doc_name,
+                "doc_name": display_name,
+                "doc_names": docs_list,
                 "error": f"Failed to generate Cheat Sheet: {str(e)}"
             }
 

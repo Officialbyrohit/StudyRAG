@@ -1786,18 +1786,23 @@ document.addEventListener("DOMContentLoaded", () => {
   // ----------------------------------------------------
   // AI Study Suite (Summary, MCQ Quiz, Flashcards, Cheatsheet)
   // ----------------------------------------------------
-  function getSelectedDocForTool() {
-    const activeDocs = getActiveDocNames();
-    if (activeDocs.length > 0) return activeDocs[0];
-    if (documents && documents.length > 0) return documents[0].name;
-    return null;
+  function getSelectedDocsForTool() {
+    return getActiveDocNames();
+  }
+
+  function promptSelectDocumentForTool(actionLabel) {
+    if (!documents || documents.length === 0) {
+      alert(`Please upload and select at least one file to ${actionLabel}.`);
+    } else {
+      alert(`Please select at least one file from the Sources panel to ${actionLabel}.`);
+    }
   }
 
   async function triggerSummarize() {
     if (isTaskRunning) return;
-    const docName = getSelectedDocForTool();
-    if (!docName) {
-      alert("Please upload and select a document to summarize.");
+    const selectedDocs = getSelectedDocsForTool();
+    if (selectedDocs.length === 0) {
+      promptSelectDocumentForTool("summarize");
       return;
     }
     const { controller, loadingId } = beginRunningTask();
@@ -1806,12 +1811,12 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ doc_name: docName, web_search: webSearchEnabled })
+        body: JSON.stringify({ doc_names: selectedDocs, web_search: webSearchEnabled })
       });
       const data = await res.json();
       if (controller.signal.aborted) return;
-      if (!res.ok) {
-        appendAssistantError(data.detail || "Error generating summary.");
+      if (!res.ok || data.error) {
+        appendAssistantError(data.detail || data.error || "Error generating summary.");
       } else {
         renderSummaryCard(data);
       }
@@ -1825,9 +1830,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function triggerMCQ() {
     if (isTaskRunning) return;
-    const docName = getSelectedDocForTool();
-    if (!docName) {
-      alert("Please upload and select a document to generate MCQs.");
+    const selectedDocs = getSelectedDocsForTool();
+    if (selectedDocs.length === 0) {
+      promptSelectDocumentForTool("generate MCQs");
       return;
     }
     const { controller, loadingId } = beginRunningTask();
@@ -1836,7 +1841,7 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ doc_name: docName, count: 5, web_search: webSearchEnabled })
+        body: JSON.stringify({ doc_names: selectedDocs, count: 5, web_search: webSearchEnabled })
       });
       const data = await res.json();
       if (controller.signal.aborted) return;
@@ -1855,9 +1860,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function triggerFlashcards() {
     if (isTaskRunning) return;
-    const docName = getSelectedDocForTool();
-    if (!docName) {
-      alert("Please upload and select a document to generate flashcards.");
+    const selectedDocs = getSelectedDocsForTool();
+    if (selectedDocs.length === 0) {
+      promptSelectDocumentForTool("generate flashcards");
       return;
     }
     const { controller, loadingId } = beginRunningTask();
@@ -1866,7 +1871,7 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ doc_name: docName, count: 6, web_search: webSearchEnabled })
+        body: JSON.stringify({ doc_names: selectedDocs, count: 6, web_search: webSearchEnabled })
       });
       const data = await res.json();
       if (controller.signal.aborted) return;
@@ -1885,9 +1890,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function triggerCheatsheet() {
     if (isTaskRunning) return;
-    const docName = getSelectedDocForTool();
-    if (!docName) {
-      alert("Please upload and select a document to generate a cheat sheet.");
+    const selectedDocs = getSelectedDocsForTool();
+    if (selectedDocs.length === 0) {
+      promptSelectDocumentForTool("generate a cheat sheet");
       return;
     }
     const { controller, loadingId } = beginRunningTask();
@@ -1896,7 +1901,7 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ doc_name: docName, web_search: webSearchEnabled })
+        body: JSON.stringify({ doc_names: selectedDocs, web_search: webSearchEnabled })
       });
       const data = await res.json();
       if (controller.signal.aborted) return;
@@ -1956,7 +1961,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="material-symbols-outlined text-[18px] text-[#60a5fa] shrink-0">feed</span>
             <span class="font-title-md text-base font-semibold text-[#f8fafc] truncate">${escapeHtml(title || "Document Summary")}</span>
           </div>
-          <span class="px-2 py-0.5 rounded-[2px] text-[11px] font-semibold bg-[#222634] text-blue-300 border border-blue-500/40 shrink-0">Summary</span>
+          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#222634] text-blue-300 border border-blue-500/40 shrink-0">Summary</span>
         </div>
         ${externalBanner}
         <p class="font-body-md text-body-md text-[#e5e7eb] leading-relaxed m-0">
@@ -1966,7 +1971,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
-    attachModelTrainingBar(card, `Summary of ${title}`, executive_summary || title, []);
+    attachModelTrainingBar(card, `Summary of ${title}`, executive_summary || title, data.doc_names || (data.doc_name ? [data.doc_name] : []));
 
     chatCanvas.appendChild(card);
     chatCanvas.scrollTop = chatCanvas.scrollHeight;
@@ -1996,9 +2001,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const questionsList = (questions || []).map((q, qIndex) => {
       const qNum = qIndex + 1;
       const optionsHtml = Object.entries(q.options || {}).map(([key, val]) => `
-          <button type="button" data-key="${key}" data-correct="${escapeHtml(q.correct_answer)}" class="mcq-option text-left p-2.5 rounded-[2px] bg-[#1B1B22] border border-[#2E2E39] hover:bg-[#232734] hover:border-emerald-400/60 transition-colors flex items-center justify-between text-xs font-medium cursor-pointer">
+          <button type="button" data-key="${key}" data-correct="${escapeHtml(q.correct_answer)}" class="mcq-option text-left p-2.5 rounded-lg bg-[#1B1B22] border border-[#2E2E39] hover:bg-[#232734] hover:border-emerald-400/60 transition-colors flex items-center justify-between text-xs font-medium cursor-pointer">
             <span class="flex items-center gap-2">
-              <span class="w-5 h-5 rounded-[2px] bg-[#252530] text-slate-200 font-bold flex items-center justify-center text-[10px] shrink-0">${key}</span>
+              <span class="w-5 h-5 rounded-full bg-[#252530] text-slate-200 font-bold flex items-center justify-center text-[10px] shrink-0">${key}</span>
               <span class="text-[#e5e7eb]">${escapeHtml(val)}</span>
             </span>
             <span class="option-icon material-symbols-outlined text-[16px] hidden"></span>
@@ -2006,20 +2011,20 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
 
       return `
-          <div class="mcq-item p-4 rounded-[2px] bg-[#141418] border border-[#282832] flex flex-col gap-3" data-qid="${qNum}">
+          <div class="mcq-item p-4 rounded-xl bg-[#141418] border border-[#282832] flex flex-col gap-3" data-qid="${qNum}">
             <div class="flex items-start justify-between gap-2">
               <span class="font-semibold text-sm text-[#f8fafc] leading-relaxed">
                 <span class="text-emerald-400 font-bold mr-1">Q${qNum}.</span> ${escapeHtml(q.question)}
               </span>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${q.uses_external_info ? `<span class="px-2 py-0.5 rounded-[2px] text-[10px] font-semibold bg-amber-950/70 text-amber-200 border border-amber-500/60 shrink-0" title="Uses knowledge outside your uploaded file">External Info</span>` : ''}
-                ${q.topic ? `<span class="px-2 py-0.5 rounded-[2px] text-[10px] font-semibold bg-white/10 text-white border border-white/75 shrink-0">${escapeHtml(q.topic)}</span>` : ''}
+                ${q.uses_external_info ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-950/70 text-amber-200 border border-amber-500/60 shrink-0" title="Uses knowledge outside your uploaded file">External Info</span>` : ''}
+                ${q.topic ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-white border border-white/75 shrink-0">${escapeHtml(q.topic)}</span>` : ''}
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 options-container">
               ${optionsHtml}
             </div>
-            <div class="explanation-box hidden p-3 rounded-[2px] bg-[#27272F] border border-[#4B4B54] text-xs text-white leading-relaxed">
+            <div class="explanation-box hidden p-3 rounded-lg bg-[#27272F] border border-[#4B4B54] text-xs text-white leading-relaxed">
               <span class="font-bold text-white">Explanation:</span> ${escapeHtml(q.explanation || "Correct answer from source material.")}
               ${q.uses_external_info ? `<span class="block mt-1 text-[11px] font-semibold text-amber-300">Note: This question/explanation uses external information outside your uploaded file.</span>` : ''}
             </div>
@@ -2037,7 +2042,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span class="text-[11px] text-slate-400 block truncate">Source: ${escapeHtml(doc_name)} · Instant Answer Feedback</span>
               </div>
             </div>
-            <span class="text-xs font-semibold text-emerald-300 bg-[#182622] px-2.5 py-1 rounded-[2px] border border-emerald-500/40 shrink-0">
+            <span class="text-xs font-semibold text-emerald-300 bg-[#182622] px-2.5 py-1 rounded-lg border border-emerald-500/40 shrink-0">
               ${(questions || []).length} Questions
             </span>
           </div>
@@ -2123,7 +2128,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span class="text-[11px] text-slate-400 block truncate">Source: ${escapeHtml(doc_name)} · Active Recall</span>
               </div>
             </div>
-            <span class="text-xs font-semibold text-amber-200 bg-[#261E10] px-2.5 py-1 rounded-[2px] border border-amber-400/50 deck-counter shrink-0">
+            <span class="text-xs font-semibold text-amber-200 bg-[#261E10] px-2.5 py-1 rounded-lg border border-amber-400/50 deck-counter shrink-0">
               Card 1 of ${flashcards.length}
             </span>
           </div>
@@ -2131,11 +2136,11 @@ document.addEventListener("DOMContentLoaded", () => {
           ${externalBanner}
 
           <!-- Flashcard Card Face (High Contrast) -->
-          <div class="flashcard-face min-h-[150px] p-5 rounded-[2px] bg-[#121319] border border-amber-400/70 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#171A23] hover:border-amber-300 select-none">
+          <div class="flashcard-face min-h-[150px] p-5 rounded-xl bg-[#121319] border border-amber-400/70 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#171A23] hover:border-amber-300 select-none">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="text-[11px] uppercase font-bold tracking-wider text-amber-300 fc-tag">Prompt</span>
-                <span class="fc-external-badge hidden px-2 py-0.5 rounded-[2px] text-[10px] font-semibold bg-amber-950 text-amber-200 border border-amber-400/60">External Info (Outside File)</span>
+                <span class="fc-external-badge hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-950 text-amber-200 border border-amber-400/60">External Info (Outside File)</span>
               </div>
               <span class="text-[11px] text-slate-300 font-medium flex items-center gap-1">
                 <span class="material-symbols-outlined text-[14px]">touch_app</span> Click to Flip
@@ -2149,13 +2154,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
           <!-- Navigation Controls -->
           <div class="flex items-center justify-between pt-1">
-            <button class="fc-prev px-3.5 py-1.5 rounded-[2px] bg-[#141418] border border-[#383842] text-slate-100 hover:bg-[#23232D] hover:border-amber-400/60 hover:text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-40 disabled:hover:bg-[#141418] disabled:hover:border-[#383842] cursor-pointer disabled:cursor-not-allowed transition-colors">
+            <button class="fc-prev px-3.5 py-1.5 rounded-lg bg-[#141418] border border-[#383842] text-slate-100 hover:bg-[#23232D] hover:border-amber-400/60 hover:text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-40 disabled:hover:bg-[#141418] disabled:hover:border-[#383842] cursor-pointer disabled:cursor-not-allowed transition-colors">
               <span class="material-symbols-outlined text-[16px]">arrow_back</span> Prev
             </button>
-            <button class="fc-flip px-4 py-1.5 rounded-[2px] bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer transition-colors">
+            <button class="fc-flip px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer transition-colors">
               <span class="material-symbols-outlined text-[16px]">sync</span> Flip Card
             </button>
-            <button class="fc-next px-3.5 py-1.5 rounded-[2px] bg-[#141418] border border-[#383842] text-slate-100 hover:bg-[#23232D] hover:border-amber-400/60 hover:text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-40 disabled:hover:bg-[#141418] disabled:hover:border-[#383842] cursor-pointer disabled:cursor-not-allowed transition-colors">
+            <button class="fc-next px-3.5 py-1.5 rounded-lg bg-[#141418] border border-[#383842] text-slate-100 hover:bg-[#23232D] hover:border-amber-400/60 hover:text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-40 disabled:hover:bg-[#141418] disabled:hover:border-[#383842] cursor-pointer disabled:cursor-not-allowed transition-colors">
               Next <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </button>
           </div>
@@ -2191,7 +2196,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (!isFlipped) {
-        face.className = "flashcard-face min-h-[150px] p-5 rounded-[2px] bg-[#121319] border border-amber-400/70 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#171A23] hover:border-amber-300 select-none";
+        face.className = "flashcard-face min-h-[150px] p-5 rounded-xl bg-[#121319] border border-amber-400/70 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#171A23] hover:border-amber-300 select-none";
         tag.innerText = item.tag || "Prompt / Question";
         tag.className = "text-[11px] uppercase font-bold tracking-wider text-amber-300 fc-tag";
         content.innerText = item.front;
@@ -2199,7 +2204,7 @@ document.addEventListener("DOMContentLoaded", () => {
         hint.innerText = "Tap card or click Flip to reveal answer";
         hint.className = "text-[11px] font-semibold text-amber-300 fc-hint";
       } else {
-        face.className = "flashcard-face min-h-[150px] p-5 rounded-[2px] bg-[#0C2118] border border-emerald-400/75 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#102B20] hover:border-emerald-300 select-none";
+        face.className = "flashcard-face min-h-[150px] p-5 rounded-xl bg-[#0C2118] border border-emerald-400/75 flex flex-col justify-between cursor-pointer transition-all hover:bg-[#102B20] hover:border-emerald-300 select-none";
         tag.innerText = "Answer / Solution";
         tag.className = "text-[11px] uppercase font-bold tracking-wider text-emerald-300 fc-tag";
         content.innerText = item.back;
@@ -2246,27 +2251,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Strict 3-color Cheat Sheet palette in Section 1 rectangular card layout
     const externalBannerHtml = showExternalNotice ? `
-        <div class="p-2.5 rounded-[2px] bg-[#131317] border border-purple-500/60 text-xs text-slate-200 flex items-start gap-2">
+        <div class="p-2.5 rounded-lg bg-[#131317] border border-purple-500/60 text-xs text-slate-200 flex items-start gap-2">
           <span class="material-symbols-outlined text-[16px] text-purple-400 shrink-0 mt-0.5">public</span>
           <div><span class="font-bold text-purple-300">External Information Used (Outside Uploaded Files):</span> ${escapeHtml((external_info_notice || "").trim() || "Some definitions or formulas use external information from outside your uploaded file.")}</div>
         </div>
       ` : '';
 
     const defsHtml = (core_definitions || []).map(d => `
-        <div class="p-2.5 rounded-[2px] bg-[#131317] border border-[#2C2C35]">
+        <div class="p-2.5 rounded-lg bg-[#131317] border border-[#2C2C35]">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-xs text-purple-300">${escapeHtml(d.term)}</span>
-            ${d.uses_external_info ? `<span class="px-1.5 py-0.5 rounded-[2px] text-[9px] font-semibold bg-purple-950 text-purple-200 border border-purple-500/50 shrink-0">External Info</span>` : ''}
+            ${d.uses_external_info ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-purple-950 text-purple-200 border border-purple-500/50 shrink-0">External Info</span>` : ''}
           </div>
           <span class="text-xs text-slate-100 leading-relaxed mt-1 block">${escapeHtml(d.definition)}</span>
         </div>
       `).join("");
 
     const formulasHtml = (key_formulas_or_rules || []).map(f => `
-        <div class="p-2.5 rounded-[2px] bg-[#131317] border border-purple-500/40">
+        <div class="p-2.5 rounded-lg bg-[#131317] border border-purple-500/40">
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-xs text-purple-300 font-label-code">${escapeHtml(f.name)}</span>
-            ${f.uses_external_info ? `<span class="px-1.5 py-0.5 rounded-[2px] text-[9px] font-semibold bg-purple-950 text-purple-200 border border-purple-500/50 shrink-0">External Info</span>` : ''}
+            ${f.uses_external_info ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-purple-950 text-purple-200 border border-purple-500/50 shrink-0">External Info</span>` : ''}
           </div>
           <span class="text-xs text-slate-100 leading-relaxed mt-1 block font-label-code whitespace-pre-line">${escapeHtml(f.detail)}</span>
         </div>
@@ -2290,14 +2295,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span class="text-[11px] text-slate-400 block truncate">Source: ${escapeHtml(doc_name)} · Exam Quick Revision</span>
               </div>
             </div>
-            <span class="text-xs font-semibold text-purple-200 bg-[#24193d] px-2.5 py-1 rounded-[2px] border border-purple-500/50 shrink-0">
+            <span class="text-xs font-semibold text-purple-200 bg-[#24193d] px-2.5 py-1 rounded-lg border border-purple-500/50 shrink-0">
               Cheat Sheet
             </span>
           </div>
 
           ${externalBannerHtml}
 
-          ${overview ? `<p class="text-xs text-slate-200 leading-relaxed bg-[#131317] p-2.5 rounded-[2px] border border-[#2C2C35]">${escapeHtml(overview)}</p>` : ''}
+          ${overview ? `<p class="text-xs text-slate-200 leading-relaxed bg-[#131317] p-2.5 rounded-lg border border-[#2C2C35]">${escapeHtml(overview)}</p>` : ''}
 
           <!-- Core Definitions -->
           ${core_definitions && core_definitions.length > 0 ? `
@@ -2317,7 +2322,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           <!-- Pitfalls & Exam Traps -->
           ${common_pitfalls && common_pitfalls.length > 0 ? `
-            <div class="p-3 rounded-[2px] bg-[#131317] border border-purple-500/40 flex flex-col gap-1">
+            <div class="p-3 rounded-lg bg-[#131317] border border-purple-500/40 flex flex-col gap-1">
               <span class="text-xs font-bold text-purple-300 flex items-center gap-1">
                 <span class="material-symbols-outlined text-[16px] text-purple-400">warning</span>
                 Common Pitfalls & Exam Mistakes to Avoid
@@ -2328,7 +2333,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           <!-- Quick Tips -->
           ${quick_tips && quick_tips.length > 0 ? `
-            <div class="p-3 rounded-[2px] bg-[#131317] border border-[#2C2C35] flex flex-col gap-1">
+            <div class="p-3 rounded-lg bg-[#131317] border border-[#2C2C35] flex flex-col gap-1">
               <span class="text-xs font-bold text-purple-300 flex items-center gap-1">
                 <span class="material-symbols-outlined text-[16px] text-purple-400">lightbulb</span>
                 Quick Exam Tips

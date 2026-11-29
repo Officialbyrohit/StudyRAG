@@ -1,10 +1,33 @@
 import logging
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Union
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 import config
 
 logger = logging.getLogger(__name__)
+
+
+def normalize_doc_names(
+    doc_name: Optional[Union[str, List[str]]] = None,
+    doc_names: Optional[List[str]] = None,
+) -> List[str]:
+    """Normalize single or multiple document names into an ordered unique list."""
+    raw: List[str] = []
+    if doc_names:
+        raw.extend(doc_names)
+    elif isinstance(doc_name, list):
+        raw.extend(doc_name)
+    elif isinstance(doc_name, str) and doc_name.strip():
+        raw.append(doc_name)
+
+    seen = set()
+    unique: List[str] = []
+    for item in raw:
+        cleaned = item.strip() if isinstance(item, str) else ""
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            unique.append(cleaned)
+    return unique
 
 class VectorStore:
     def __init__(self):
@@ -193,6 +216,49 @@ class VectorStore:
             full_text_parts.append(f"--- [Page {page_num}] ---\n" + "\n".join(pages_dict[page_num]))
 
         return "\n\n".join(full_text_parts)
+
+    def get_documents_full_text(
+        self,
+        doc_names: List[str],
+        max_total_chars: Optional[int] = None,
+    ) -> str:
+        """Fetch combined text across multiple selected documents with fair character budgeting."""
+        doc_texts = []
+        for name in doc_names:
+            text = self.get_document_full_text(name)
+            if text:
+                doc_texts.append((name, text))
+
+        if not doc_texts:
+            return ""
+        if len(doc_texts) == 1:
+            single_text = doc_texts[0][1]
+            return single_text[:max_total_chars] if max_total_chars else single_text
+        if max_total_chars is None:
+            return "\n\n".join(f"=== DOCUMENT: {name} ===\n{text}" for name, text in doc_texts)
+
+        n = len(doc_texts)
+        header_overhead = sum(len(f"=== DOCUMENT: {name} ===\n\n\n") for name, _ in doc_texts)
+        available = max(n * 1000, max_total_chars - header_overhead)
+
+        indexed = sorted(enumerate(doc_texts), key=lambda item: len(item[1][1]))
+        allocations = [0] * n
+        remaining_budget = available
+        remaining_count = n
+        for idx, (_, text) in indexed:
+            fair_share = remaining_budget // remaining_count
+            take = min(len(text), fair_share)
+            allocations[idx] = take
+            remaining_budget -= take
+            remaining_count -= 1
+
+        sections = []
+        for i, (name, text) in enumerate(doc_texts):
+            chunk = text[:allocations[i]]
+            if allocations[i] < len(text):
+                chunk += "\n...[truncated]..."
+            sections.append(f"=== DOCUMENT: {name} ===\n{chunk}")
+        return "\n\n".join(sections)
 
     def get_page_text(self, doc_name: str, page: int) -> str:
         """Fetch text specifically for a single page."""

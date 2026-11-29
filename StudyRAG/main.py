@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 import config
-from core.vector_store import vector_store
+from core.vector_store import vector_store, normalize_doc_names
 from core.ingestion import ingest_document
 from core.rag_engine import rag_engine
 from core.summarizer import summarizer
@@ -42,12 +42,14 @@ class ChatRequest(BaseModel):
 
 
 class SummaryRequest(BaseModel):
-    doc_name: str
+    doc_name: Optional[str] = None
+    doc_names: Optional[List[str]] = None
     web_search: Optional[bool] = False
 
 
 class StudyToolRequest(BaseModel):
-    doc_name: str
+    doc_name: Optional[str] = None
+    doc_names: Optional[List[str]] = None
     count: Optional[int] = 5
     web_search: Optional[bool] = False
 
@@ -261,12 +263,13 @@ async def chat_query(req: ChatRequest):
 
 @app.post("/api/summary")
 async def summarize(req: SummaryRequest):
-    """Generate structured chapter/document summary using Gemini Flash's 1M context."""
-    if not req.doc_name.strip():
-        raise HTTPException(status_code=400, detail="doc_name is required.")
+    """Generate structured chapter/document summary across all selected files."""
+    doc_names = normalize_doc_names(req.doc_name, req.doc_names)
+    if not doc_names:
+        raise HTTPException(status_code=400, detail="Please select at least one document.")
 
     try:
-        summary_result = summarizer.summarize_document(req.doc_name, web_search=bool(req.web_search))
+        summary_result = summarizer.summarize_document(doc_names, web_search=bool(req.web_search))
         return summary_result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Summarization failed: {str(e)}")
@@ -274,11 +277,12 @@ async def summarize(req: SummaryRequest):
 
 @app.post("/api/study/mcq")
 async def generate_mcq_quiz(req: StudyToolRequest):
-    """Generate interactive multiple choice questions from an uploaded document."""
-    if not req.doc_name.strip():
-        raise HTTPException(status_code=400, detail="doc_name is required.")
+    """Generate interactive multiple choice questions from all selected documents."""
+    doc_names = normalize_doc_names(req.doc_name, req.doc_names)
+    if not doc_names:
+        raise HTTPException(status_code=400, detail="Please select at least one document.")
     try:
-        mcq_result = study_tools.generate_mcqs(req.doc_name, count=req.count or 5, web_search=bool(req.web_search))
+        mcq_result = study_tools.generate_mcqs(doc_names, count=req.count or 5, web_search=bool(req.web_search))
         return mcq_result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"MCQ generation failed: {str(e)}")
@@ -286,11 +290,12 @@ async def generate_mcq_quiz(req: StudyToolRequest):
 
 @app.post("/api/study/flashcards")
 async def generate_flashcards(req: StudyToolRequest):
-    """Generate active recall flashcards from an uploaded document."""
-    if not req.doc_name.strip():
-        raise HTTPException(status_code=400, detail="doc_name is required.")
+    """Generate active recall flashcards from all selected documents."""
+    doc_names = normalize_doc_names(req.doc_name, req.doc_names)
+    if not doc_names:
+        raise HTTPException(status_code=400, detail="Please select at least one document.")
     try:
-        cards_result = study_tools.generate_flashcards(req.doc_name, count=req.count or 6, web_search=bool(req.web_search))
+        cards_result = study_tools.generate_flashcards(doc_names, count=req.count or 6, web_search=bool(req.web_search))
         return cards_result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Flashcards generation failed: {str(e)}")
@@ -298,11 +303,12 @@ async def generate_flashcards(req: StudyToolRequest):
 
 @app.post("/api/study/cheatsheet")
 async def generate_cheatsheet(req: StudyToolRequest):
-    """Generate high-yield exam revision cheat sheet from an uploaded document."""
-    if not req.doc_name.strip():
-        raise HTTPException(status_code=400, detail="doc_name is required.")
+    """Generate high-yield exam revision cheat sheet from all selected documents."""
+    doc_names = normalize_doc_names(req.doc_name, req.doc_names)
+    if not doc_names:
+        raise HTTPException(status_code=400, detail="Please select at least one document.")
     try:
-        sheet_result = study_tools.generate_cheatsheet(req.doc_name, web_search=bool(req.web_search))
+        sheet_result = study_tools.generate_cheatsheet(doc_names, web_search=bool(req.web_search))
         return sheet_result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Cheat sheet generation failed: {str(e)}")
