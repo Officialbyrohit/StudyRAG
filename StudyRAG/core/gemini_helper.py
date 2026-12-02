@@ -1,7 +1,12 @@
 import json
 import logging
+import os
+import ssl
 import time
+from functools import lru_cache
 from typing import Callable, List, TypeVar
+
+import certifi
 
 import config
 
@@ -9,13 +14,29 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 
 
+@lru_cache(maxsize=1)
+def get_verified_ssl_context() -> ssl.SSLContext:
+    """Build a strict TLS context combining certifi CAs and OS default CAs without disabling verification."""
+    ca_file = os.environ.get("SSL_CERT_FILE") or certifi.where()
+    ca_dir = os.environ.get("SSL_CERT_DIR")
+    ctx = ssl.create_default_context(cafile=ca_file, capath=ca_dir)
+    try:
+        ctx.load_default_certs()
+    except Exception:
+        pass
+    return ctx
+
+
 def build_genai_client(genai_module, types_module, api_key: str, timeout_ms: int = config.GEMINI_TIMEOUT_MS):
-    """Create a google-genai client with SDK auto-retries disabled (1 attempt per call) and explicit timeout."""
+    """Create a google-genai client with SDK auto-retries disabled (1 attempt per call) and verified SSL."""
+    ssl_ctx = get_verified_ssl_context()
     return genai_module.Client(
         api_key=api_key,
         http_options=types_module.HttpOptions(
             timeout=timeout_ms,
             retry_options=types_module.HttpRetryOptions(attempts=1),
+            client_args={"verify": ssl_ctx},
+            async_client_args={"verify": ssl_ctx},
         ),
     )
 

@@ -10,11 +10,12 @@ from pydantic import BaseModel
 
 import config
 from core.vector_store import vector_store, normalize_doc_names
-from core.ingestion import ingest_document
+from core.ingestion import ingest_document, rechunk_document
 from core.rag_engine import rag_engine
 from core.summarizer import summarizer
 from core.feedback_memory import feedback_memory
 from core.study_tools import study_tools
+from core.history_store import history_store
 
 app = FastAPI(title="StudyRAG - AI Study Assistant API")
 
@@ -57,6 +58,12 @@ class StudyToolRequest(BaseModel):
 class RenameRequest(BaseModel):
     old_name: str
     new_name: str
+
+
+class RechunkRequest(BaseModel):
+    doc_name: str
+    chunk_size: Optional[int] = config.CHUNK_SIZE
+    chunk_overlap: Optional[int] = config.CHUNK_OVERLAP
 
 
 class FeedbackRequest(BaseModel):
@@ -179,6 +186,29 @@ async def rename_document(req: RenameRequest):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Rename failed: {str(e)}")
+
+
+@app.post("/api/documents/rechunk")
+async def rechunk_document_endpoint(req: RechunkRequest):
+    """Re-parse, re-chunk, and re-embed a document with updated chunk size/overlap."""
+    doc_name = (req.doc_name or "").strip()
+    if not doc_name:
+        raise HTTPException(status_code=400, detail="doc_name is required.")
+    chunk_size = req.chunk_size if req.chunk_size is not None else config.CHUNK_SIZE
+    chunk_overlap = req.chunk_overlap if req.chunk_overlap is not None else config.CHUNK_OVERLAP
+    try:
+        result = rechunk_document(doc_name, chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+        return {
+            "status": "success",
+            "message": f"Rechunked {doc_name}",
+            "document": result,
+        }
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Rechunk failed: {str(e)}")
 
 
 @app.get("/api/file_info/{doc_name}")
@@ -360,6 +390,80 @@ async def clear_feedback_data():
     """Reset continuous learning memory."""
     feedback_memory.clear_all()
     return {"status": "success", "message": "Feedback memory reset successfully."}
+
+
+class HistoryRecordRequest(BaseModel):
+    user_id: Optional[str] = "guest"
+    session_id: Optional[str] = None
+    title_hint: Optional[str] = None
+    messages: Optional[List[dict]] = None
+    tool_artifact: Optional[dict] = None
+
+
+class HistoryRenameRequest(BaseModel):
+    user_id: Optional[str] = "guest"
+    title: str
+
+
+@app.get("/api/history/sessions")
+async def list_chat_sessions(user_id: str = "guest"):
+    """List saved chat sessions for the current user."""
+    return {"sessions": history_store.list_sessions(user_id=user_id)}
+
+
+@app.get("/api/history/sessions/{session_id}")
+async def get_chat_session(session_id: str, user_id: str = "guest"):
+    """Fetch full messages and artifacts for a saved chat session."""
+    session = history_store.get_session(session_id, user_id=user_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Chat session not found.")
+    return {"session": session}
+
+
+@app.post("/api/history/record")
+async def record_chat_activity(req: HistoryRecordRequest):
+    """Create or append chat messages and/or tool artifacts to a session."""
+    try:
+        res = history_store.record_activity(
+            user_id=req.user_id or "guest",
+            session_id=req.session_id,
+            title_hint=req.title_hint,
+            messages=req.messages,
+            tool_artifact=req.tool_artifact,
+        )
+        return {"status": "success", **res}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to record chat history: {str(e)}")
+
+
+@app.patch("/api/history/sessions/{session_id}")
+async def rename_chat_session(session_id: str, req: HistoryRenameRequest):
+    """Rename a saved chat session."""
+    try:
+        updated = history_store.rename_session(session_id, req.title, user_id=req.user_id or "guest")
+        if not updated:
+            raise HTTPException(status_code=404, detail="Chat session not found.")
+        return {"status": "success", "session": updated}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.delete("/api/history/sessions/{session_id}")
+async def delete_chat_session(session_id: str, user_id: str = "guest"):
+    """Delete a saved chat session."""
+    deleted = history_store.delete_session(session_id, user_id=user_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Chat session not found.")
+    return {"status": "success"}
+
+
+@app.delete("/api/history/sessions/{session_id}/artifacts/{artifact_id}")
+async def delete_session_artifact(session_id: str, artifact_id: str, user_id: str = "guest"):
+    """Delete a specific generated artifact from a chat session."""
+    remaining = history_store.delete_artifact(session_id, artifact_id, user_id=user_id)
+    if remaining is None:
+        raise HTTPException(status_code=404, detail="Artifact or chat session not found.")
+    return {"status": "success", "artifacts": remaining}
 
 
 if __name__ == "__main__":

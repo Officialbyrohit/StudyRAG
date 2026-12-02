@@ -1,0 +1,143 @@
+{
+  "users": {
+    "__test_history_probe__": {
+      "sessions": []
+    },
+    "student@gmail.com": {
+      "sessions": [
+        {
+          "id": "chat_1796015502661_afe7dc",
+          "title": "hiii",
+          "created_at": "2026-11-30T10:41:42.659794",
+          "updated_at": "2026-11-30T10:41:59.009300",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hiii",
+              "timestamp": "16:11",
+              "id": "msg_167db84b",
+              "created_at": "2026-11-30T10:41:42.659794"
+            },
+            {
+              "role": "assistant",
+              "data": {
+                "answer": "Hello! How can I help you with your studies today?",
+                "citations": [],
+                "is_refusal": false,
+                "used_external_info": false,
+                "web_search_used": false,
+                "web_sources": [],
+                "retrieved_count": 0
+              },
+              "query": "hiii",
+              "active_docs": [
+                "DSA Syllabus.PDF",
+                "AI syllabus.pdf",
+                "CN Syllabus.PDF"
+              ],
+              "id": "msg_fe019157",
+              "created_at": "2026-11-30T10:41:42.659794"
+            },
+            {
+              "id": "msg_44d48bc8",
+              "role": "tool",
+              "tool_type": "summary",
+              "artifact_id": "art_1796015519009_fd5c84",
+              "data": {
+                "title": "Combined Study Summary: DSA, AI, and CN Syllabi",
+                "badge": "Course Syllabi",
+                "executive_summary": "This document synthesizes the course syllabi for Data Structures and Algorithms (DSA), Artificial Intelligence Foundations (AI), and Computer Networks (CN), outlining core topics, practical components, and learning outcomes across all three foundational computer science subjects.",
+                "key_points": [
+                  "DSA Unit I covers complexity analysis with Big O, Theta, and Omega notations, along with linear arrays, memory representations, and sorting/searching algorithms like bubble, insertion, selection, linear, and binary search.",
+                  "DSA Units II through IV detail linked lists, stack and queue representations, recursion mechanics, binary trees, binary search trees (BST), traversal methods, and recursive sorting algorithms like merge sort and quick sort.",
+                  "DSA Units V and VI focus on heaps, heap sort, hash functions, open/closed hashing techniques, graph traversals (BFS, DFS), and shortest path algorithms including Dijkstra’s, Bellman-Ford, and Floyd Warshall.",
+                  "AI Unit I explores AI foundations, history, evolution, types, and problem formulation using state-space representation, search spaces, and performance measures.",
+                  "AI Units II and III cover uninformed and informed search techniques (BFS, DFS, Best First Search, Hill Climbing, A*), knowledge representation, propositional and first-order predicate logic, reasoning under uncertainty via Bayes' theorem, and intelligent agent architectures like the PEAS framework.",
+                  "AI Units IV to VI review modern AI paradigms including machine learning, deep learning, foundation models, multimodal AI, generative AI, Large Language Models (LLMs), RAG, hallucination mitigation, responsible AI, and the AI development ecosystem (TensorFlow, PyTorch, Hugging Face, LangChain).",
+                  "CN Unit I and II introduce computer network architectures, OSI and TCP/IP models, physical layer transmission media, and data link layer error detection and correction methods including Hamming code, CRC, parity, and checksums.",
+                  "CN Unit III and IV cover MAC sublayer protocols (ALOHA, CSMA, CSMA/CD, Ethernet), classful and classless IP addressing (subtyping, FLSM, VLSM), routing algorithms (Distance Vector, Link State), and IPv4/IPv6 headers with NAT.",
+                  "CN Units V and VI examine transport layer services, TCP/IP handshaking, UDP header formats, congestion control algorithms, application layer protocols (DNS, Email, FTP), and wireless network standards (IEEE 802.11 and Bluetooth)."
+                ],
+                "highlights": [
+                  {
+                    "label": "Core Focus",
+                    "value": "Algorithmic Efficiency, Intelligent Systems, and Network Architecture"
+                  },
+                  {
+                    "label": "Key Topics",
+                    "value": "Data Structures, Search Algorithms, Machine Learning, IP Routing, and Transport Protocols"
+                  },
+                  {
+                    "label": "Main Takeaway",
+                    "value": "Comprehensive technical foundation spanning fundamental programming structures, modern artificial intelligence paradigms, and robust networking principles."
+                  }
+                ],
+                "used_external_info": false,
+                "external_info_notice": "",
+                "doc_name": "DSA Syllabus.PDF, AI syllabus.pdf, CN Syllabus.PDF",
+                "doc_names": [
+                  "DSA Syllabus.PDF",
+                  "AI syllabus.pdf",
+                  "CN Syllabus.PDF"
+                ]
+              },
+              "created_at": "2026-11-30T10:41:59.009300"
+            }
+          ],
+          "artifacts": [
+            {
+              "id": "art_1796015519009_fd5c84",
+              "tool_type": "summary",
+              "title": "Combined Study Summary: DSA, AI, and CN Syllabi",
+              "doc_name": "DSA Syllabus.PDF, AI syllabus.pdf, CN Syllabus.PDF",
+              "doc_names": [
+                "DSA Syllabus.PDF",
+                "AI syllabus.pdf",
+                "CN Syllabus.PDF"
+              ],
+              "created_at": "2026-11-30T10:41:59.009300",
+              "data": {
+                "title": "Combined Study Summary: DSA, AI, and CN Syllabi",
+                "badge": "Course Syllabi",
+                "executive_summary": "This document synthesizes the course syllabi for Data Structures and Algorithms (DSA), Artificial Intelligence Foundations (AI), and Computer Networks (CN), outlining core topics, practical components, and learning outcomes across all three foundational computer science subjects.",
+                "key_points": [
+                  "DSA Unit I covers complexity analysis with Big O, Theta, and Omega notations, along with linear arrays, memory representations, and sorting/searching algorithms like bubble, insertion, selection, linear, and binary search.",
+                  "DSA Units II through IV detail linked lists, stack and queue representations, recursion mechanics, binary trees, binary search trees (BST), traversal methods, and recursive sorting algorithms like merge sort and quick sort.",
+                  "DSA Units V and VI focus on heaps, heap sort, hash functions, open/closed hashing techniques, graph traversals (BFS, DFS), and shortest path algorithms including Dijkstra’s, Bellman-Ford, and Floyd Warshall.",
+                  "AI Unit I explores AI foundations, history, evolution, types, and problem formulation using state-space representation, search spaces, and performance measures.",
+                  "AI Units II and III cover uninformed and informed search techniques (BFS, DFS, Best First Search, Hill Climbing, A*), knowledge representation, propositional and first-order predicate logic, reasoning under uncertainty via Bayes' theorem, and intelligent agent architectures like the PEAS framework.",
+                  "AI Units IV to VI review modern AI paradigms including machine learning, deep learning, foundation models, multimodal AI, generative AI, Large Language Models (LLMs), RAG, hallucination mitigation, responsible AI, and the AI development ecosystem (TensorFlow, PyTorch, Hugging Face, LangChain).",
+                  "CN Unit I and II introduce computer network architectures, OSI and TCP/IP models, physical layer transmission media, and data link layer error detection and correction methods including Hamming code, CRC, parity, and checksums.",
+                  "CN Unit III and IV cover MAC sublayer protocols (ALOHA, CSMA, CSMA/CD, Ethernet), classful and classless IP addressing (subtyping, FLSM, VLSM), routing algorithms (Distance Vector, Link State), and IPv4/IPv6 headers with NAT.",
+                  "CN Units V and VI examine transport layer services, TCP/IP handshaking, UDP header formats, congestion control algorithms, application layer protocols (DNS, Email, FTP), and wireless network standards (IEEE 802.11 and Bluetooth)."
+                ],
+                "highlights": [
+                  {
+                    "label": "Core Focus",
+                    "value": "Algorithmic Efficiency, Intelligent Systems, and Network Architecture"
+                  },
+                  {
+                    "label": "Key Topics",
+                    "value": "Data Structures, Search Algorithms, Machine Learning, IP Routing, and Transport Protocols"
+                  },
+                  {
+                    "label": "Main Takeaway",
+                    "value": "Comprehensive technical foundation spanning fundamental programming structures, modern artificial intelligence paradigms, and robust networking principles."
+                  }
+                ],
+                "used_external_info": false,
+                "external_info_notice": "",
+                "doc_name": "DSA Syllabus.PDF, AI syllabus.pdf, CN Syllabus.PDF",
+                "doc_names": [
+                  "DSA Syllabus.PDF",
+                  "AI syllabus.pdf",
+                  "CN Syllabus.PDF"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
