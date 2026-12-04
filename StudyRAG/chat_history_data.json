@@ -136,6 +136,42 @@
               }
             }
           ]
+        },
+        {
+          "id": "chat_1796290618018_30c21a",
+          "title": "hii",
+          "created_at": "2026-12-03T15:06:58.018218",
+          "updated_at": "2026-12-03T15:06:58.018218",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hii",
+              "timestamp": "20:36",
+              "id": "msg_241890c5",
+              "created_at": "2026-12-03T15:06:58.018218"
+            },
+            {
+              "role": "assistant",
+              "data": {
+                "answer": "Hello! How can I help you with your studies today?",
+                "citations": [],
+                "is_refusal": false,
+                "used_external_info": false,
+                "web_search_used": false,
+                "web_sources": [],
+                "retrieved_count": 0
+              },
+              "query": "hii",
+              "active_docs": [
+                "DSA Syllabus.PDF",
+                "AI syllabus.pdf",
+                "CN Syllabus.PDF"
+              ],
+              "id": "msg_3dc4df87",
+              "created_at": "2026-12-03T15:06:58.018218"
+            }
+          ],
+          "artifacts": []
         }
       ]
     }
