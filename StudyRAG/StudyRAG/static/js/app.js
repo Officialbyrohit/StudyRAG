@@ -34,11 +34,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const dropdownEmail = document.getElementById("dropdown-email");
   const signOutBtn = document.getElementById("sign-out-btn");
 
-  // Document Management & Ingestion / Web Search Toggle
-  const webSearchToggleBtn = document.getElementById("web-search-toggle-btn");
-  const webSearchIcon = document.getElementById("web-search-icon");
-  const webSearchTrack = document.getElementById("web-search-track");
-  const webSearchThumb = document.getElementById("web-search-thumb");
+  // Chat History & Artifacts
+  const historyToggleBtn = document.getElementById("history-toggle-btn");
+  const historyDropdown = document.getElementById("history-dropdown");
+  const closeHistoryBtn = document.getElementById("close-history-btn");
+  const newChatBtn = document.getElementById("new-chat-btn");
+  const historySessionsList = document.getElementById("history-sessions-list");
+  const toggleArtifactsBtn = document.getElementById("toggle-artifacts-btn");
+  const artifactsToggleIcon = document.getElementById("artifacts-toggle-icon");
+  const artifactsListContainer = document.getElementById("artifacts-list-container");
+  const artifactsCountNum = document.getElementById("artifacts-count-num");
+  const artifactsList = document.getElementById("artifacts-list");
+
+  // Document Management & Ingestion / Plus Menu Toggle
+  const plusDropdownMenu = document.getElementById("plus-dropdown-menu");
+  const plusNewChatBtn = document.getElementById("plus-new-chat-btn");
+  const plusUploadFileBtn = document.getElementById("plus-upload-file-btn");
+  const plusWebSearchBtn = document.getElementById("plus-web-search-btn");
+  const plusWebSearchIcon = document.getElementById("plus-web-search-icon");
+  const plusWebSearchTrack = document.getElementById("plus-web-search-track");
+  const plusWebSearchThumb = document.getElementById("plus-web-search-thumb");
   const sidebarUploadBtn = document.getElementById("sidebar-upload-btn");
   const chatUploadBtn = document.getElementById("chat-upload-btn");
   const toggleCorpusBtn = document.getElementById("toggle-corpus-btn");
@@ -97,6 +112,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let isTaskRunning = false;
   let activeTaskController = null;
   let activeLoadingId = null;
+  let activeSessionId = sessionStorage.getItem("studyrag_active_session_id") || null;
+  let savedSessions = [];
+  let activeSessionArtifacts = [];
+
+  function getCurrentUserId() {
+    const savedUser = getSavedUser();
+    return (savedUser && (savedUser.email || savedUser.name)) || "guest";
+  }
 
   // Initialize
   initAuth();
@@ -109,6 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initLearningPreferences();
   updateSendButtonState();
   loadDocuments();
+  initHistoryAndArtifacts();
 
   // Dynamic 3D float & subtle pointer-tilt effect for file cards and AI Tool buttons
   function attachDynamicFloatEffect(el) {
@@ -381,6 +405,21 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!e.target.closest(".doc-menu-container")) {
         document.querySelectorAll(".doc-dropdown-menu").forEach(menu => menu.classList.add("hidden"));
       }
+      if (!e.target.closest(".artifact-menu-container")) {
+        document.querySelectorAll(".artifact-dropdown-menu").forEach(menu => menu.classList.add("hidden"));
+      }
+      if (!e.target.closest(".hist-menu-container")) {
+        document.querySelectorAll(".hist-dropdown-menu").forEach(menu => menu.classList.add("hidden"));
+      }
+      if (historyDropdown && !e.target.closest("#history-menu-container")) {
+        historyDropdown.classList.add("hidden");
+        if (historyToggleBtn) historyToggleBtn.setAttribute("aria-expanded", "false");
+        document.querySelectorAll(".hist-dropdown-menu").forEach(menu => menu.classList.add("hidden"));
+      }
+      if (plusDropdownMenu && !e.target.closest("#plus-menu-container")) {
+        plusDropdownMenu.classList.add("hidden");
+        if (chatUploadBtn) chatUploadBtn.setAttribute("aria-expanded", "false");
+      }
     });
 
     signOutBtn.addEventListener("click", () => {
@@ -389,6 +428,9 @@ document.addEventListener("DOMContentLoaded", () => {
       loginScreen.classList.remove("hidden");
       loginNameInput.value = "";
       loginEmailInput.value = "";
+      if (typeof startNewChatSession === "function") startNewChatSession(false);
+      savedSessions = [];
+      if (typeof renderHistoryDropdown === "function") renderHistoryDropdown();
     });
   }
 
@@ -403,6 +445,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function saveUser(user) {
     localStorage.setItem("studyrag_user", JSON.stringify(user));
+    if (typeof startNewChatSession === "function") startNewChatSession(false);
+    if (typeof loadChatSessions === "function") loadChatSessions();
   }
 
   function applyUserProfile(user) {
@@ -529,41 +573,30 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function initWebSearchToggle() {
-    if (!webSearchToggleBtn) return;
+    if (!plusWebSearchBtn) return;
 
     function updateWebSearchUI() {
       const state = webSearchEnabled ? "true" : "false";
-      webSearchToggleBtn.setAttribute("aria-checked", state);
-      webSearchToggleBtn.setAttribute("aria-pressed", state);
-
-      if (webSearchTrack && webSearchThumb) {
-        if (webSearchEnabled) {
-          webSearchTrack.classList.remove("bg-[#4B4B54]");
-          webSearchTrack.classList.add("bg-emerald-600");
-          webSearchThumb.classList.remove("translate-x-[2px]");
-          webSearchThumb.classList.add("translate-x-[22px]");
-          if (webSearchIcon) {
-            webSearchIcon.classList.remove("text-slate-400");
-            webSearchIcon.classList.add("text-emerald-400");
-          }
-        } else {
-          webSearchTrack.classList.remove("bg-emerald-600");
-          webSearchTrack.classList.add("bg-[#4B4B54]");
-          webSearchThumb.classList.remove("translate-x-[22px]");
-          webSearchThumb.classList.add("translate-x-[2px]");
-          if (webSearchIcon) {
-            webSearchIcon.classList.remove("text-emerald-400");
-            webSearchIcon.classList.add("text-slate-400");
-          }
-        }
+      plusWebSearchBtn.setAttribute("aria-checked", state);
+      plusWebSearchBtn.setAttribute("aria-pressed", state);
+      if (plusWebSearchTrack && plusWebSearchThumb) {
+        plusWebSearchTrack.classList.toggle("bg-emerald-600", webSearchEnabled);
+        plusWebSearchTrack.classList.toggle("bg-[#4B4B54]", !webSearchEnabled);
+        plusWebSearchThumb.classList.toggle("translate-x-[18px]", webSearchEnabled);
+        plusWebSearchThumb.classList.toggle("translate-x-[2px]", !webSearchEnabled);
       }
     }
 
-    updateWebSearchUI();
-    webSearchToggleBtn.addEventListener("click", () => {
+    function toggleWebSearch() {
       webSearchEnabled = !webSearchEnabled;
       localStorage.setItem("studyrag_web_search", String(webSearchEnabled));
       updateWebSearchUI();
+    }
+
+    updateWebSearchUI();
+    plusWebSearchBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleWebSearch();
     });
   }
 
@@ -660,7 +693,32 @@ document.addEventListener("DOMContentLoaded", () => {
   // ----------------------------------------------------
   // t7: Document Management & File Features (Delete, Rename, See)
   // ----------------------------------------------------
-  if (chatUploadBtn) chatUploadBtn.addEventListener("click", () => fileUploader.click());
+  if (chatUploadBtn && plusDropdownMenu) {
+    chatUploadBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = plusDropdownMenu.classList.contains("hidden");
+      plusDropdownMenu.classList.toggle("hidden", !willOpen);
+      chatUploadBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+  } else if (chatUploadBtn) {
+    chatUploadBtn.addEventListener("click", () => fileUploader.click());
+  }
+  if (plusNewChatBtn) {
+    plusNewChatBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (plusDropdownMenu) plusDropdownMenu.classList.add("hidden");
+      if (chatUploadBtn) chatUploadBtn.setAttribute("aria-expanded", "false");
+      startNewChatSession(true);
+    });
+  }
+  if (plusUploadFileBtn) {
+    plusUploadFileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (plusDropdownMenu) plusDropdownMenu.classList.add("hidden");
+      if (chatUploadBtn) chatUploadBtn.setAttribute("aria-expanded", "false");
+      if (fileUploader) fileUploader.click();
+    });
+  }
   if (sidebarUploadBtn) sidebarUploadBtn.addEventListener("click", () => fileUploader.click());
   if (browseBtn) browseBtn.addEventListener("click", () => fileUploader.click());
   if (dropzone) {
@@ -1097,7 +1155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Append User Bubble
-    appendUserMessage(query);
+    const userTimeStr = appendUserMessage(query);
     queryInput.value = "";
 
     // Start running task & switch button to Stop
@@ -1128,6 +1186,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chatHistory.push({ role: "user", content: query });
         chatHistory.push({ role: "assistant", content: data.answer || "" });
         appendAssistantMessage(data, query, activeDocs);
+        recordChatTurn(query, data, activeDocs, userTimeStr);
       }
     } catch (err) {
       if (err.name === "AbortError") return;
@@ -1173,8 +1232,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // User Chat Message with action buttons: Timestamp, Resend (refresh), Edit, Copy
-  function appendUserMessage(text) {
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  function appendUserMessage(text, timeOverride = null) {
+    const timeStr = timeOverride || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const wrapper = document.createElement("div");
     wrapper.className = "user-msg-container flex flex-col items-end max-w-2xl ml-auto mb-3 group";
 
@@ -1232,6 +1291,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     chatCanvas.appendChild(wrapper);
     chatCanvas.scrollTop = chatCanvas.scrollHeight;
+    return timeStr;
   }
 
   function appendLoadingSkeleton() {
@@ -1859,124 +1919,75 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function triggerSummarize() {
+  async function runStudyTool({ endpoint, actionLabel, buildPayload, errorLabel, toolType }) {
     if (isTaskRunning) return;
     const selectedDocs = getSelectedDocsForTool();
     if (selectedDocs.length === 0) {
-      promptSelectDocumentForTool("summarize");
+      promptSelectDocumentForTool(actionLabel);
       return;
     }
     const { controller, loadingId } = beginRunningTask();
     try {
-      const res = await fetch("/api/summary", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ doc_names: selectedDocs, web_search: webSearchEnabled })
+        body: JSON.stringify(buildPayload(selectedDocs))
       });
       const data = await res.json();
       if (controller.signal.aborted) return;
       if (!res.ok || data.error) {
-        appendAssistantError(data.detail || data.error || "Error generating summary.");
+        appendAssistantError(data.detail || data.error || `Error generating ${errorLabel}.`);
       } else {
-        renderSummaryCard(data);
+        const cardEl = renderArtifactCardByType(toolType, data);
+        recordToolArtifact(toolType, data, cardEl, selectedDocs);
       }
     } catch (err) {
       if (err.name === "AbortError") return;
-      appendAssistantError("Summarization failed: " + err.message);
+      appendAssistantError(`${errorLabel} failed: ` + err.message);
     } finally {
       endRunningTask(controller, loadingId);
     }
   }
 
-  async function triggerMCQ() {
-    if (isTaskRunning) return;
-    const selectedDocs = getSelectedDocsForTool();
-    if (selectedDocs.length === 0) {
-      promptSelectDocumentForTool("generate MCQs");
-      return;
-    }
-    const { controller, loadingId } = beginRunningTask();
-    try {
-      const res = await fetch("/api/study/mcq", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({ doc_names: selectedDocs, count: 5, web_search: webSearchEnabled })
-      });
-      const data = await res.json();
-      if (controller.signal.aborted) return;
-      if (!res.ok || data.error) {
-        appendAssistantError(data.detail || data.error || "Error generating MCQs.");
-      } else {
-        renderMCQCard(data);
-      }
-    } catch (err) {
-      if (err.name === "AbortError") return;
-      appendAssistantError("MCQ generation failed: " + err.message);
-    } finally {
-      endRunningTask(controller, loadingId);
-    }
+  function triggerSummarize() {
+    return runStudyTool({
+      endpoint: "/api/summary",
+      actionLabel: "summarize",
+      buildPayload: (docs) => ({ doc_names: docs, web_search: webSearchEnabled }),
+      errorLabel: "Summarization",
+      toolType: "summary"
+    });
   }
 
-  async function triggerFlashcards() {
-    if (isTaskRunning) return;
-    const selectedDocs = getSelectedDocsForTool();
-    if (selectedDocs.length === 0) {
-      promptSelectDocumentForTool("generate flashcards");
-      return;
-    }
-    const { controller, loadingId } = beginRunningTask();
-    try {
-      const res = await fetch("/api/study/flashcards", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({ doc_names: selectedDocs, count: 6, web_search: webSearchEnabled })
-      });
-      const data = await res.json();
-      if (controller.signal.aborted) return;
-      if (!res.ok || data.error) {
-        appendAssistantError(data.detail || data.error || "Error generating flashcards.");
-      } else {
-        renderFlashcardsCard(data);
-      }
-    } catch (err) {
-      if (err.name === "AbortError") return;
-      appendAssistantError("Flashcards generation failed: " + err.message);
-    } finally {
-      endRunningTask(controller, loadingId);
-    }
+  function triggerMCQ() {
+    return runStudyTool({
+      endpoint: "/api/study/mcq",
+      actionLabel: "generate MCQs",
+      buildPayload: (docs) => ({ doc_names: docs, count: 5, web_search: webSearchEnabled }),
+      errorLabel: "MCQ generation",
+      toolType: "mcq"
+    });
   }
 
-  async function triggerCheatsheet() {
-    if (isTaskRunning) return;
-    const selectedDocs = getSelectedDocsForTool();
-    if (selectedDocs.length === 0) {
-      promptSelectDocumentForTool("generate a cheat sheet");
-      return;
-    }
-    const { controller, loadingId } = beginRunningTask();
-    try {
-      const res = await fetch("/api/study/cheatsheet", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({ doc_names: selectedDocs, web_search: webSearchEnabled })
-      });
-      const data = await res.json();
-      if (controller.signal.aborted) return;
-      if (!res.ok || data.error) {
-        appendAssistantError(data.detail || data.error || "Error generating cheat sheet.");
-      } else {
-        renderCheatsheetCard(data);
-      }
-    } catch (err) {
-      if (err.name === "AbortError") return;
-      appendAssistantError("Cheat sheet generation failed: " + err.message);
-    } finally {
-      endRunningTask(controller, loadingId);
-    }
+  function triggerFlashcards() {
+    return runStudyTool({
+      endpoint: "/api/study/flashcards",
+      actionLabel: "generate flashcards",
+      buildPayload: (docs) => ({ doc_names: docs, count: 6, web_search: webSearchEnabled }),
+      errorLabel: "Flashcards generation",
+      toolType: "flashcards"
+    });
+  }
+
+  function triggerCheatsheet() {
+    return runStudyTool({
+      endpoint: "/api/study/cheatsheet",
+      actionLabel: "generate a cheat sheet",
+      buildPayload: (docs) => ({ doc_names: docs, web_search: webSearchEnabled }),
+      errorLabel: "Cheat sheet generation",
+      toolType: "cheatsheet"
+    });
   }
 
   // Attach Event Listeners to Study Tools & Quick Chips
@@ -2001,7 +2012,7 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   }
 
-  function renderSummaryCard(data) {
+  function renderSummaryCard(data, artifactId = null) {
     const { title, executive_summary, key_points, used_external_info, external_info_notice } = data;
     const externalBanner = buildExternalNoticeBanner(
       used_external_info,
@@ -2015,6 +2026,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const card = document.createElement("div");
     card.className = "flex flex-col w-full max-w-3xl mx-auto mb-6";
+    if (artifactId) card.dataset.artifactId = artifactId;
     card.innerHTML = `
       <div class="summary-card-body bg-[#1A1A20] border border-[#30303A] rounded-[2px] p-5 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#27272E]">
@@ -2045,9 +2057,10 @@ document.addEventListener("DOMContentLoaded", () => {
       role: "assistant",
       content: `${title || ""}\n${external_info_notice ? "External Information Used: " + external_info_notice + "\n" : ""}${executive_summary || ""}\n${(key_points || []).join("\n")}`.trim()
     });
+    return card;
   }
 
-  function renderMCQCard(data) {
+  function renderMCQCard(data, artifactId = null) {
     const { title, doc_name, questions, used_external_info, external_info_notice } = data;
     const anyQExternal = (questions || []).some(q => q.uses_external_info);
     const externalBanner = buildExternalNoticeBanner(
@@ -2057,8 +2070,9 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     const card = document.createElement("div");
     card.className = "flex flex-col w-full max-w-3xl mx-auto mb-6";
+    if (artifactId) card.dataset.artifactId = artifactId;
 
-    const cardId = "mcq-deck-" + Date.now();
+    const cardId = "mcq-deck-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
     const questionsList = (questions || []).map((q, qIndex) => {
       const qNum = qIndex + 1;
       const optionsHtml = Object.entries(q.options || {}).map(([key, val]) => `
@@ -2162,11 +2176,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     chatCanvas.appendChild(card);
     chatCanvas.scrollTop = chatCanvas.scrollHeight;
+    return card;
   }
 
-  function renderFlashcardsCard(data) {
+  function renderFlashcardsCard(data, artifactId = null) {
     const { title, doc_name, flashcards, used_external_info, external_info_notice } = data;
-    if (!flashcards || flashcards.length === 0) return;
+    if (!flashcards || flashcards.length === 0) return null;
 
     const anyCardExternal = flashcards.some(fc => fc.uses_external_info);
     const externalBanner = buildExternalNoticeBanner(
@@ -2177,7 +2192,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const card = document.createElement("div");
     card.className = "flex flex-col w-full max-w-3xl mx-auto mb-6";
-    const cardId = "flashcard-deck-" + Date.now();
+    if (artifactId) card.dataset.artifactId = artifactId;
+    const cardId = "flashcard-deck-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
 
     card.innerHTML = `
         <div id="${cardId}" class="bg-[#1A1A20] border border-[#30303A] rounded-[2px] p-5 flex flex-col gap-3.5 w-full">
@@ -2300,15 +2316,17 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCard();
     chatCanvas.appendChild(card);
     chatCanvas.scrollTop = chatCanvas.scrollHeight;
+    return card;
   }
 
-  function renderCheatsheetCard(data) {
+  function renderCheatsheetCard(data, artifactId = null) {
     const { title, doc_name, overview, core_definitions, key_formulas_or_rules, common_pitfalls, quick_tips, used_external_info, external_info_notice } = data;
     const anyItemExternal = (core_definitions || []).some(d => d.uses_external_info) || (key_formulas_or_rules || []).some(f => f.uses_external_info);
     const showExternalNotice = Boolean(used_external_info || anyItemExternal || (external_info_notice || "").trim());
 
     const card = document.createElement("div");
     card.className = "flex flex-col w-full max-w-3xl mx-auto mb-6";
+    if (artifactId) card.dataset.artifactId = artifactId;
 
     // Strict 3-color Cheat Sheet palette in Section 1 rectangular card layout
     const externalBannerHtml = showExternalNotice ? `
@@ -2407,6 +2425,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     chatCanvas.appendChild(card);
     chatCanvas.scrollTop = chatCanvas.scrollHeight;
+    return card;
   }
 
   // ----------------------------------------------------
@@ -2510,5 +2529,542 @@ document.addEventListener("DOMContentLoaded", () => {
   function removeElement(id) {
     const el = document.getElementById(id);
     if (el) el.remove();
+  }
+
+  // ----------------------------------------------------
+  // Chat History (Section 1) & Session Study Artifacts (Section 2)
+  // ----------------------------------------------------
+  function renderArtifactCardByType(toolType, data, artifactId = null) {
+    if (!data) return null;
+    if (toolType === "summary") return renderSummaryCard(data, artifactId);
+    if (toolType === "mcq") return renderMCQCard(data, artifactId);
+    if (toolType === "flashcards") return renderFlashcardsCard(data, artifactId);
+    if (toolType === "cheatsheet") return renderCheatsheetCard(data, artifactId);
+    return null;
+  }
+
+  async function recordChatTurn(query, assistantData, activeDocs = [], timeStr = null) {
+    try {
+      const res = await fetch("/api/history/record", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: getCurrentUserId(),
+          session_id: activeSessionId,
+          title_hint: query,
+          messages: [
+            { role: "user", content: query, timestamp: timeStr || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+            { role: "assistant", data: assistantData, query: query, active_docs: activeDocs }
+          ]
+        })
+      });
+      if (!res.ok) return;
+      const body = await res.json();
+      if (body.session && body.session.id) {
+        activeSessionId = body.session.id;
+        sessionStorage.setItem("studyrag_active_session_id", activeSessionId);
+      }
+      await loadChatSessions();
+    } catch (e) {
+      console.warn("Failed to save chat turn:", e);
+    }
+  }
+
+  async function recordToolArtifact(toolType, data, cardEl = null, selectedDocs = []) {
+    try {
+      const res = await fetch("/api/history/record", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: getCurrentUserId(),
+          session_id: activeSessionId,
+          title_hint: data.title || data.doc_name || toolType,
+          tool_artifact: {
+            tool_type: toolType,
+            title: data.title || `${toolType.toUpperCase()}: ${data.doc_name || ""}`,
+            doc_name: data.doc_name || "",
+            doc_names: data.doc_names || selectedDocs,
+            data: data
+          }
+        })
+      });
+      if (!res.ok) return;
+      const body = await res.json();
+      if (body.session && body.session.id) {
+        activeSessionId = body.session.id;
+        sessionStorage.setItem("studyrag_active_session_id", activeSessionId);
+      }
+      if (cardEl && body.artifact && body.artifact.id) {
+        cardEl.dataset.artifactId = body.artifact.id;
+      }
+      activeSessionArtifacts = body.artifacts || [];
+      renderArtifactsSidebar();
+      await loadChatSessions();
+    } catch (e) {
+      console.warn("Failed to save tool artifact:", e);
+    }
+  }
+
+  async function loadChatSessions() {
+    try {
+      const uid = encodeURIComponent(getCurrentUserId());
+      const res = await fetch(`/api/history/sessions?user_id=${uid}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      savedSessions = data.sessions || [];
+      renderHistoryDropdown();
+    } catch (e) {
+      console.warn("Failed to load chat sessions:", e);
+    }
+  }
+
+  function closeAllHistoryMenus() {
+    document.querySelectorAll(".hist-dropdown-menu").forEach(m => m.classList.add("hidden"));
+  }
+
+  function closeHistoryDropdown() {
+    closeAllHistoryMenus();
+    if (historyDropdown) historyDropdown.classList.add("hidden");
+    if (historyToggleBtn) historyToggleBtn.setAttribute("aria-expanded", "false");
+  }
+
+  async function patchChatSession(sessionId, updates, errorLabel) {
+    try {
+      const res = await fetch(`/api/history/sessions/${encodeURIComponent(sessionId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: getCurrentUserId(), ...updates })
+      });
+      if (res.ok) await loadChatSessions();
+    } catch (err) {
+      console.warn(`Failed to ${errorLabel}:`, err);
+    }
+  }
+
+  function renderHistoryDropdown() {
+    if (!historySessionsList) return;
+    if (!savedSessions || savedSessions.length === 0) {
+      historySessionsList.innerHTML = `<div class="text-xs text-slate-400 italic p-3 text-center">No saved chats yet. Ask a question or run any tool to save!</div>`;
+      return;
+    }
+
+    historySessionsList.innerHTML = "";
+    savedSessions.forEach(sess => {
+      const isActive = sess.id === activeSessionId;
+      const isPinned = Boolean(sess.pinned);
+      const isFavorite = Boolean(sess.favorite);
+      const row = document.createElement("div");
+      row.className = `history-session-row group flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border transition-colors cursor-pointer ${
+        isActive
+          ? "bg-[#252532] border-[#3b82f6]/60 text-white"
+          : "bg-transparent border-transparent hover:bg-[#262630] text-slate-200"
+      }`;
+
+      const timeLabel = sess.updated_at ? new Date(sess.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "";
+      const artText = sess.artifact_count > 0 ? ` · ${sess.artifact_count} artifact${sess.artifact_count > 1 ? 's' : ''}` : "";
+
+      row.innerHTML = `
+        <div class="flex items-start gap-2 min-w-0 flex-1">
+          <span class="material-symbols-outlined text-[15px] mt-0.5 shrink-0 ${isActive ? 'text-[#60a5fa]' : 'text-slate-400'}">chat_bubble_outline</span>
+          <div class="flex flex-col min-w-0 flex-1">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="text-xs font-semibold truncate" title="${escapeHtml(sess.title)}">${escapeHtml(sess.title || "Untitled Chat")}</span>
+              ${isPinned ? `<span class="material-symbols-outlined text-[13px] text-sky-400 shrink-0" style="font-variation-settings: 'FILL' 1;" title="Pinned">push_pin</span>` : ""}
+              ${isFavorite ? `<span class="material-symbols-outlined text-[13px] text-amber-400 shrink-0" style="font-variation-settings: 'FILL' 1;" title="Favorite">star</span>` : ""}
+            </div>
+            <span class="text-[10px] text-slate-400 truncate">${sess.message_count || 0} items${artText}${timeLabel ? ' · ' + timeLabel : ''}</span>
+          </div>
+        </div>
+        <div class="hist-menu-container relative shrink-0">
+          <button type="button" class="hist-menu-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-[#343442] transition-colors cursor-pointer" title="Chat Options" aria-label="Chat Options">
+            <span class="material-symbols-outlined text-[18px]">more_vert</span>
+          </button>
+          <div class="hist-dropdown-menu hidden fixed w-40 bg-[#1E1E24] border border-[#3E3E48] rounded-xl shadow-2xl z-[60] py-1 text-xs text-slate-100 font-medium">
+            <button type="button" class="hist-rename-btn w-full flex items-center gap-2 px-3 py-1.5 text-slate-200 hover:bg-[#2A2A32] hover:text-white transition-colors text-left cursor-pointer">
+              <span class="material-symbols-outlined text-[15px] text-blue-400">edit</span>
+              <span>Rename</span>
+            </button>
+            <button type="button" class="hist-pin-btn w-full flex items-center gap-2 px-3 py-1.5 text-slate-200 hover:bg-[#2A2A32] hover:text-white transition-colors text-left cursor-pointer">
+              <span class="material-symbols-outlined text-[15px] text-sky-400" ${isPinned ? `style="font-variation-settings: 'FILL' 1;"` : ""}>push_pin</span>
+              <span>${isPinned ? "Unpin" : "Pin"}</span>
+            </button>
+            <button type="button" class="hist-fav-btn w-full flex items-center gap-2 px-3 py-1.5 text-slate-200 hover:bg-[#2A2A32] hover:text-white transition-colors text-left cursor-pointer">
+              <span class="material-symbols-outlined text-[15px] text-amber-400" ${isFavorite ? `style="font-variation-settings: 'FILL' 1;"` : ""}>star</span>
+              <span>${isFavorite ? "Unfavorite" : "Favorite"}</span>
+            </button>
+            <div class="h-px bg-[#38383E] my-0.5"></div>
+            <button type="button" class="hist-delete-btn w-full flex items-center gap-2 px-3 py-1.5 text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 transition-colors text-left cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">delete</span>
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      row.addEventListener("click", (e) => {
+        if (e.target.closest(".hist-menu-container")) return;
+        openChatSession(sess.id);
+      });
+
+      const menuBtn = row.querySelector(".hist-menu-btn");
+      const menuDropdown = row.querySelector(".hist-dropdown-menu");
+      const renameBtn = row.querySelector(".hist-rename-btn");
+      const pinBtn = row.querySelector(".hist-pin-btn");
+      const favBtn = row.querySelector(".hist-fav-btn");
+      const deleteBtn = row.querySelector(".hist-delete-btn");
+
+      menuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasHidden = menuDropdown.classList.contains("hidden");
+        closeAllHistoryMenus();
+        if (!wasHidden) return;
+
+        menuDropdown.classList.remove("hidden");
+        const btnRect = menuBtn.getBoundingClientRect();
+        const menuRect = menuDropdown.getBoundingClientRect();
+        const rightPos = Math.max(8, window.innerWidth - btnRect.right);
+        const spaceBelow = window.innerHeight - btnRect.bottom - 8;
+        const topPos = spaceBelow >= menuRect.height
+          ? btnRect.bottom + 4
+          : Math.max(8, btnRect.top - menuRect.height - 4);
+
+        menuDropdown.style.right = `${rightPos}px`;
+        menuDropdown.style.top = `${topPos}px`;
+      });
+
+      renameBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        menuDropdown.classList.add("hidden");
+        const nextTitle = prompt("Rename chat:", sess.title || "");
+        if (!nextTitle || !nextTitle.trim() || nextTitle.trim() === sess.title) return;
+        await patchChatSession(sess.id, { title: nextTitle.trim() }, "rename chat");
+      });
+
+      pinBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        menuDropdown.classList.add("hidden");
+        await patchChatSession(sess.id, { pinned: !isPinned }, "pin chat");
+      });
+
+      favBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        menuDropdown.classList.add("hidden");
+        await patchChatSession(sess.id, { favorite: !isFavorite }, "favorite chat");
+      });
+
+      deleteBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        menuDropdown.classList.add("hidden");
+        if (!confirm(`Delete chat "${sess.title}"?`)) return;
+        try {
+          const uid = encodeURIComponent(getCurrentUserId());
+          const res = await fetch(`/api/history/sessions/${encodeURIComponent(sess.id)}?user_id=${uid}`, {
+            method: "DELETE"
+          });
+          if (res.ok) {
+            if (activeSessionId === sess.id) {
+              startNewChatSession(false);
+            }
+            await loadChatSessions();
+          }
+        } catch (err) {
+          console.warn("Failed to delete chat:", err);
+        }
+      });
+
+      historySessionsList.appendChild(row);
+    });
+  }
+
+  async function openChatSession(sessionId) {
+    try {
+      const uid = encodeURIComponent(getCurrentUserId());
+      const res = await fetch(`/api/history/sessions/${encodeURIComponent(sessionId)}?user_id=${uid}`);
+      if (!res.ok) return false;
+      const payload = await res.json();
+      const sess = payload.session;
+      if (!sess) return false;
+
+      activeSessionId = sess.id;
+      sessionStorage.setItem("studyrag_active_session_id", activeSessionId);
+
+      chatCanvas.innerHTML = "";
+      chatHistory.length = 0;
+
+      (sess.messages || []).forEach(msg => {
+        if (msg.role === "user") {
+          appendUserMessage(msg.content || "", msg.timestamp || null);
+          chatHistory.push({ role: "user", content: msg.content || "" });
+        } else if (msg.role === "assistant" && msg.data) {
+          appendAssistantMessage(msg.data, msg.query || "", msg.active_docs || []);
+          chatHistory.push({ role: "assistant", content: msg.data.answer || "" });
+        } else if (msg.role === "tool" && msg.data) {
+          renderArtifactCardByType(msg.tool_type, msg.data, msg.artifact_id || null);
+        }
+      });
+
+      activeSessionArtifacts = sess.artifacts || [];
+      renderArtifactsSidebar();
+      renderHistoryDropdown();
+
+      if (historyDropdown) closeHistoryDropdown();
+      return true;
+    } catch (e) {
+      console.warn("Failed to open chat session:", e);
+      return false;
+    }
+  }
+
+  function startNewChatSession(focusInput = true) {
+    activeSessionId = null;
+    sessionStorage.removeItem("studyrag_active_session_id");
+    chatCanvas.innerHTML = "";
+    chatHistory.length = 0;
+    activeSessionArtifacts = [];
+    renderArtifactsSidebar();
+    renderHistoryDropdown();
+
+    closeHistoryDropdown();
+    if (focusInput && queryInput) queryInput.focus();
+  }
+
+  function formatArtifactAsMarkdown(art) {
+    const d = art.data || {};
+    const type = art.tool_type;
+    const lines = [`# ${art.title || d.title || "StudyRAG Artifact"}`, `Source: ${art.doc_name || d.doc_name || "Selected Files"}`, ""];
+
+    if (type === "summary") {
+      if (d.executive_summary) lines.push("## Overview", d.executive_summary, "");
+      if (Array.isArray(d.key_points) && d.key_points.length) {
+        lines.push("## Key Points", ...d.key_points.map(p => `- ${p}`), "");
+      }
+    } else if (type === "mcq") {
+      (d.questions || []).forEach((q, idx) => {
+        lines.push(`### Q${idx + 1}. ${q.question || ""}`);
+        Object.entries(q.options || {}).forEach(([k, v]) => lines.push(`- **${k}:** ${v}`));
+        lines.push(`- **Answer:** ${q.correct_answer || ""}`);
+        if (q.explanation) lines.push(`- **Explanation:** ${q.explanation}`);
+        lines.push("");
+      });
+    } else if (type === "flashcards") {
+      (d.flashcards || []).forEach((fc, idx) => {
+        lines.push(`### Card ${idx + 1}${fc.tag ? ` (${fc.tag})` : ""}`);
+        lines.push(`- **Front:** ${fc.front || ""}`);
+        lines.push(`- **Back:** ${fc.back || ""}`);
+        lines.push("");
+      });
+    } else if (type === "cheatsheet") {
+      if (d.overview) lines.push("## Overview", d.overview, "");
+      if (Array.isArray(d.core_definitions) && d.core_definitions.length) {
+        lines.push("## Essential Definitions", ...d.core_definitions.map(x => `- **${x.term}:** ${x.definition}`), "");
+      }
+      if (Array.isArray(d.key_formulas_or_rules) && d.key_formulas_or_rules.length) {
+        lines.push("## Key Formulas & Rules", ...d.key_formulas_or_rules.map(f => `- **${f.name}:** ${f.detail}`), "");
+      }
+      if (Array.isArray(d.common_pitfalls) && d.common_pitfalls.length) {
+        lines.push("## Common Pitfalls", ...d.common_pitfalls.map(p => `- ${p}`), "");
+      }
+      if (Array.isArray(d.quick_tips) && d.quick_tips.length) {
+        lines.push("## Quick Exam Tips", ...d.quick_tips.map(t => `- ${t}`), "");
+      }
+    }
+    return lines.join("\n");
+  }
+
+  function downloadArtifactMarkdown(art) {
+    const md = formatArtifactAsMarkdown(art);
+    const base = (art.title || art.tool_type || "artifact").replace(/[^a-z0-9_-]+/gi, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "artifact";
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${base}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function openArtifactInChat(art) {
+    if (!art) return;
+    let targetCard = null;
+    try {
+      targetCard = chatCanvas.querySelector(`[data-artifact-id="${CSS.escape(art.id)}"]`);
+    } catch {
+      targetCard = null;
+    }
+    if (!targetCard) {
+      targetCard = renderArtifactCardByType(art.tool_type, art.data, art.id);
+    }
+    if (targetCard) {
+      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      targetCard.classList.add("ring-2", "ring-[#60a5fa]", "transition-all");
+      setTimeout(() => targetCard.classList.remove("ring-2", "ring-[#60a5fa]"), 1200);
+    }
+  }
+
+  function renderArtifactsSidebar() {
+    if (!artifactsList) return;
+    const items = activeSessionArtifacts || [];
+    if (artifactsCountNum) artifactsCountNum.innerText = items.length;
+
+    if (items.length === 0) {
+      artifactsList.innerHTML = `
+        <div class="text-xs text-slate-400 italic p-3 text-center rounded-xl border border-dashed border-[#38383E] bg-[#111111]">
+          No artifacts in this chat yet.<br>Generate Summary, MCQ, Flashcards, or Cheat Sheet below.
+        </div>
+      `;
+      return;
+    }
+
+    const metaMap = {
+      summary: { icon: "feed", color: "text-blue-400", label: "Summary" },
+      mcq: { icon: "quiz", color: "text-emerald-400", label: "MCQ Quiz" },
+      flashcards: { icon: "style", color: "text-amber-400", label: "Flashcards" },
+      cheatsheet: { icon: "fact_check", color: "text-purple-400", label: "Cheat Sheet" }
+    };
+
+    artifactsList.innerHTML = "";
+    items.slice().reverse().forEach(art => {
+      const cfg = metaMap[art.tool_type] || { icon: "description", color: "text-slate-300", label: "Artifact" };
+      const card = document.createElement("div");
+      card.className = "artifact-item relative hover:z-20 p-2.5 rounded-xl bg-[#18181C] hover:bg-[#222228] border border-[#38383E] hover:border-[#52525E] flex items-center justify-between gap-2 shadow-xs cursor-pointer group";
+
+      const subText = art.doc_name ? `${cfg.label} · ${art.doc_name}` : cfg.label;
+      card.innerHTML = `
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="material-symbols-outlined text-[16px] ${cfg.color} shrink-0">${cfg.icon}</span>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-body-sm text-xs text-white font-semibold truncate block" title="${escapeHtml(art.title)}">${escapeHtml(art.title || cfg.label)}</span>
+            <span class="text-[11px] text-slate-400 truncate block" title="${escapeHtml(subText)}">${escapeHtml(subText)}</span>
+          </div>
+        </div>
+        <div class="artifact-menu-container relative shrink-0">
+          <button type="button" class="artifact-menu-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer" title="Artifact Options">
+            <span class="material-symbols-outlined text-[18px]">more_vert</span>
+          </button>
+          <div class="artifact-dropdown-menu hidden absolute right-0 top-8 w-36 bg-[#1E1E24] border border-[#3E3E48] rounded-xl shadow-2xl z-30 py-1 text-xs text-slate-100 font-medium">
+            <button type="button" class="art-open-btn w-full flex items-center gap-2 px-3 py-1.5 text-slate-200 hover:bg-[#2A2A32] hover:text-white transition-colors text-left cursor-pointer">
+              <span class="material-symbols-outlined text-[15px] text-sky-400">visibility</span>
+              <span>Open</span>
+            </button>
+            <button type="button" class="art-download-btn w-full flex items-center gap-2 px-3 py-1.5 text-slate-200 hover:bg-[#2A2A32] hover:text-white transition-colors text-left cursor-pointer">
+              <span class="material-symbols-outlined text-[15px] text-emerald-400">download</span>
+              <span>Download</span>
+            </button>
+            <div class="h-px bg-[#38383E] my-0.5"></div>
+            <button type="button" class="art-delete-btn w-full flex items-center gap-2 px-3 py-1.5 text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 transition-colors text-left cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">delete</span>
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      const menuBtn = card.querySelector(".artifact-menu-btn");
+      const dropdown = card.querySelector(".artifact-dropdown-menu");
+      const openBtn = card.querySelector(".art-open-btn");
+      const downloadBtn = card.querySelector(".art-download-btn");
+      const deleteBtn = card.querySelector(".art-delete-btn");
+
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".artifact-menu-container")) return;
+        openArtifactInChat(art);
+      });
+
+      menuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".artifact-dropdown-menu").forEach(m => {
+          if (m !== dropdown) m.classList.add("hidden");
+        });
+        dropdown.classList.toggle("hidden");
+      });
+
+      openBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.add("hidden");
+        openArtifactInChat(art);
+      });
+
+      downloadBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.add("hidden");
+        downloadArtifactMarkdown(art);
+      });
+
+      deleteBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        dropdown.classList.add("hidden");
+        if (!activeSessionId || !confirm(`Delete artifact "${art.title}"?`)) return;
+        try {
+          const uid = encodeURIComponent(getCurrentUserId());
+          const res = await fetch(`/api/history/sessions/${encodeURIComponent(activeSessionId)}/artifacts/${encodeURIComponent(art.id)}?user_id=${uid}`, {
+            method: "DELETE"
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            activeSessionArtifacts = payload.artifacts || [];
+            renderArtifactsSidebar();
+            await loadChatSessions();
+          }
+        } catch (err) {
+          console.warn("Failed to delete artifact:", err);
+        }
+      });
+
+      artifactsList.appendChild(card);
+    });
+  }
+
+  async function initHistoryAndArtifacts() {
+    if (historyToggleBtn && historyDropdown) {
+      historyToggleBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const willOpen = historyDropdown.classList.contains("hidden");
+        closeAllHistoryMenus();
+        historyDropdown.classList.toggle("hidden", !willOpen);
+        historyToggleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        if (willOpen) {
+          await loadChatSessions();
+        }
+      });
+    }
+
+    if (closeHistoryBtn) {
+      closeHistoryBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeHistoryDropdown();
+      });
+    }
+
+    if (historySessionsList) {
+      historySessionsList.addEventListener("scroll", closeAllHistoryMenus);
+    }
+
+    if (newChatBtn) {
+      newChatBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startNewChatSession(true);
+      });
+    }
+
+    if (toggleArtifactsBtn && artifactsListContainer) {
+      toggleArtifactsBtn.addEventListener("click", () => {
+        const isHidden = artifactsListContainer.classList.contains("hidden");
+        artifactsListContainer.classList.toggle("hidden", !isHidden);
+        if (artifactsToggleIcon) {
+          artifactsToggleIcon.innerText = isHidden ? "expand_more" : "chevron_right";
+        }
+      });
+    }
+
+    renderArtifactsSidebar();
+    await loadChatSessions();
+    if (activeSessionId) {
+      const ok = await openChatSession(activeSessionId);
+      if (!ok) {
+        startNewChatSession(false);
+      }
+    }
   }
 });

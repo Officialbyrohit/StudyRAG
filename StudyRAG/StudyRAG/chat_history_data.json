@@ -1,0 +1,767 @@
+{
+  "users": {
+    "__test_history_probe__": {
+      "sessions": []
+    },
+    "student@gmail.com": {
+      "sessions": [
+        {
+          "id": "chat_1796015502661_afe7dc",
+          "title": "hiii",
+          "created_at": "2026-11-30T10:41:42.659794",
+          "updated_at": "2026-11-30T10:41:59.009300",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hiii",
+              "timestamp": "16:11",
+              "id": "msg_167db84b",
+              "created_at": "2026-11-30T10:41:42.659794"
+            },
+            {
+              "role": "assistant",
+              "data": {
+                "answer": "Hello! How can I help you with your studies today?",
+                "citations": [],
+                "is_refusal": false,
+                "used_external_info": false,
+                "web_search_used": false,
+                "web_sources": [],
+                "retrieved_count": 0
+              },
+              "query": "hiii",
+              "active_docs": [
+                "DSA Syllabus.PDF",
+                "AI syllabus.pdf",
+                "CN Syllabus.PDF"
+              ],
+              "id": "msg_fe019157",
+              "created_at": "2026-11-30T10:41:42.659794"
+            },
+            {
+              "id": "msg_44d48bc8",
+              "role": "tool",
+              "tool_type": "summary",
+              "artifact_id": "art_1796015519009_fd5c84",
+              "data": {
+                "title": "Combined Study Summary: DSA, AI, and CN Syllabi",
+                "badge": "Course Syllabi",
+                "executive_summary": "This document synthesizes the course syllabi for Data Structures and Algorithms (DSA), Artificial Intelligence Foundations (AI), and Computer Networks (CN), outlining core topics, practical components, and learning outcomes across all three foundational computer science subjects.",
+                "key_points": [
+                  "DSA Unit I covers complexity analysis with Big O, Theta, and Omega notations, along with linear arrays, memory representations, and sorting/searching algorithms like bubble, insertion, selection, linear, and binary search.",
+                  "DSA Units II through IV detail linked lists, stack and queue representations, recursion mechanics, binary trees, binary search trees (BST), traversal methods, and recursive sorting algorithms like merge sort and quick sort.",
+                  "DSA Units V and VI focus on heaps, heap sort, hash functions, open/closed hashing techniques, graph traversals (BFS, DFS), and shortest path algorithms including Dijkstra’s, Bellman-Ford, and Floyd Warshall.",
+                  "AI Unit I explores AI foundations, history, evolution, types, and problem formulation using state-space representation, search spaces, and performance measures.",
+                  "AI Units II and III cover uninformed and informed search techniques (BFS, DFS, Best First Search, Hill Climbing, A*), knowledge representation, propositional and first-order predicate logic, reasoning under uncertainty via Bayes' theorem, and intelligent agent architectures like the PEAS framework.",
+                  "AI Units IV to VI review modern AI paradigms including machine learning, deep learning, foundation models, multimodal AI, generative AI, Large Language Models (LLMs), RAG, hallucination mitigation, responsible AI, and the AI development ecosystem (TensorFlow, PyTorch, Hugging Face, LangChain).",
+                  "CN Unit I and II introduce computer network architectures, OSI and TCP/IP models, physical layer transmission media, and data link layer error detection and correction methods including Hamming code, CRC, parity, and checksums.",
+                  "CN Unit III and IV cover MAC sublayer protocols (ALOHA, CSMA, CSMA/CD, Ethernet), classful and classless IP addressing (subtyping, FLSM, VLSM), routing algorithms (Distance Vector, Link State), and IPv4/IPv6 headers with NAT.",
+                  "CN Units V and VI examine transport layer services, TCP/IP handshaking, UDP header formats, congestion control algorithms, application layer protocols (DNS, Email, FTP), and wireless network standards (IEEE 802.11 and Bluetooth)."
+                ],
+                "highlights": [
+                  {
+                    "label": "Core Focus",
+                    "value": "Algorithmic Efficiency, Intelligent Systems, and Network Architecture"
+                  },
+                  {
+                    "label": "Key Topics",
+                    "value": "Data Structures, Search Algorithms, Machine Learning, IP Routing, and Transport Protocols"
+                  },
+                  {
+                    "label": "Main Takeaway",
+                    "value": "Comprehensive technical foundation spanning fundamental programming structures, modern artificial intelligence paradigms, and robust networking principles."
+                  }
+                ],
+                "used_external_info": false,
+                "external_info_notice": "",
+                "doc_name": "DSA Syllabus.PDF, AI syllabus.pdf, CN Syllabus.PDF",
+                "doc_names": [
+                  "DSA Syllabus.PDF",
+                  "AI syllabus.pdf",
+                  "CN Syllabus.PDF"
+                ]
+              },
+              "created_at": "2026-11-30T10:41:59.009300"
+            }
+          ],
+          "artifacts": [
+            {
+              "id": "art_1796015519009_fd5c84",
+              "tool_type": "summary",
+              "title": "Combined Study Summary: DSA, AI, and CN Syllabi",
+              "doc_name": "DSA Syllabus.PDF, AI syllabus.pdf, CN Syllabus.PDF",
+              "doc_names": [
+                "DSA Syllabus.PDF",
+                "AI syllabus.pdf",
+                "CN Syllabus.PDF"
+              ],
+              "created_at": "2026-11-30T10:41:59.009300",
+              "data": {
+                "title": "Combined Study Summary: DSA, AI, and CN Syllabi",
+                "badge": "Course Syllabi",
+                "executive_summary": "This document synthesizes the course syllabi for Data Structures and Algorithms (DSA), Artificial Intelligence Foundations (AI), and Computer Networks (CN), outlining core topics, practical components, and learning outcomes across all three foundational computer science subjects.",
+                "key_points": [
+                  "DSA Unit I covers complexity analysis with Big O, Theta, and Omega notations, along with linear arrays, memory representations, and sorting/searching algorithms like bubble, insertion, selection, linear, and binary search.",
+                  "DSA Units II through IV detail linked lists, stack and queue representations, recursion mechanics, binary trees, binary search trees (BST), traversal methods, and recursive sorting algorithms like merge sort and quick sort.",
+                  "DSA Units V and VI focus on heaps, heap sort, hash functions, open/closed hashing techniques, graph traversals (BFS, DFS), and shortest path algorithms including Dijkstra’s, Bellman-Ford, and Floyd Warshall.",
+                  "AI Unit I explores AI foundations, history, evolution, types, and problem formulation using state-space representation, search spaces, and performance measures.",
+                  "AI Units II and III cover uninformed and informed search techniques (BFS, DFS, Best First Search, Hill Climbing, A*), knowledge representation, propositional and first-order predicate logic, reasoning under uncertainty via Bayes' theorem, and intelligent agent architectures like the PEAS framework.",
+                  "AI Units IV to VI review modern AI paradigms including machine learning, deep learning, foundation models, multimodal AI, generative AI, Large Language Models (LLMs), RAG, hallucination mitigation, responsible AI, and the AI development ecosystem (TensorFlow, PyTorch, Hugging Face, LangChain).",
+                  "CN Unit I and II introduce computer network architectures, OSI and TCP/IP models, physical layer transmission media, and data link layer error detection and correction methods including Hamming code, CRC, parity, and checksums.",
+                  "CN Unit III and IV cover MAC sublayer protocols (ALOHA, CSMA, CSMA/CD, Ethernet), classful and classless IP addressing (subtyping, FLSM, VLSM), routing algorithms (Distance Vector, Link State), and IPv4/IPv6 headers with NAT.",
+                  "CN Units V and VI examine transport layer services, TCP/IP handshaking, UDP header formats, congestion control algorithms, application layer protocols (DNS, Email, FTP), and wireless network standards (IEEE 802.11 and Bluetooth)."
+                ],
+                "highlights": [
+                  {
+                    "label": "Core Focus",
+                    "value": "Algorithmic Efficiency, Intelligent Systems, and Network Architecture"
+                  },
+                  {
+                    "label": "Key Topics",
+                    "value": "Data Structures, Search Algorithms, Machine Learning, IP Routing, and Transport Protocols"
+                  },
+                  {
+                    "label": "Main Takeaway",
+                    "value": "Comprehensive technical foundation spanning fundamental programming structures, modern artificial intelligence paradigms, and robust networking principles."
+                  }
+                ],
+                "used_external_info": false,
+                "external_info_notice": "",
+                "doc_name": "DSA Syllabus.PDF, AI syllabus.pdf, CN Syllabus.PDF",
+                "doc_names": [
+                  "DSA Syllabus.PDF",
+                  "AI syllabus.pdf",
+                  "CN Syllabus.PDF"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "chat_1796290618018_30c21a",
+          "title": "hii",
+          "created_at": "2026-12-03T15:06:58.018218",
+          "updated_at": "2026-12-03T15:06:58.018218",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hii",
+              "timestamp": "20:36",
+              "id": "msg_241890c5",
+              "created_at": "2026-12-03T15:06:58.018218"
+            },
+            {
+              "role": "assistant",
+              "data": {
+                "answer": "Hello! How can I help you with your studies today?",
+                "citations": [],
+                "is_refusal": false,
+                "used_external_info": false,
+                "web_search_used": false,
+                "web_sources": [],
+                "retrieved_count": 0
+              },
+              "query": "hii",
+              "active_docs": [
+                "DSA Syllabus.PDF",
+                "AI syllabus.pdf",
+                "CN Syllabus.PDF"
+              ],
+              "id": "msg_3dc4df87",
+              "created_at": "2026-12-03T15:06:58.018218"
+            }
+          ],
+          "artifacts": []
+        },
+        {
+          "id": "chat_1796465788333_67e056",
+          "title": "Document Summary: CSE205 Data Structures and Algorithms...",
+          "created_at": "2026-12-05T15:46:28.331642",
+          "updated_at": "2026-12-05T15:46:53.652763",
+          "messages": [
+            {
+              "id": "msg_fc8bdc46",
+              "role": "tool",
+              "tool_type": "summary",
+              "artifact_id": "art_1796465788334_7cc1f7",
+              "data": {
+                "title": "Document Summary: CSE205 Data Structures and Algorithms Syllabus",
+                "badge": "Course Syllabus",
+                "executive_summary": "This document outlines the comprehensive syllabus, course outcomes, units of study, and practical lab experiments for the Data Structures and Algorithms (CSE205) course.",
+                "key_points": [
+                  "Course details include 3 lecture hours, 0 tutorial hours, 2 practical hours, and 4 credits.",
+                  "Unit I covers time and space complexity, asymptotic notations (Omega, Theta, Big O), arrays, and elementary sorting and searching algorithms like bubble, insertion, selection, linear, and binary search.",
+                  "Unit II focuses on Linked Lists, covering memory representation, allocation, traversal, insertion, deletion, header linked lists (grounded and circular), and two-way lists.",
+                  "Unit III examines Stacks and Queues, including array/list representations, stack operations, arithmetic expressions (polish notation), priority queues, and deques.",
+                  "Unit IV explores Recursion and Trees, covering binary trees, memory representation, Binary Search Trees (BST), tree traversals, Towers of Hanoi, Merge Sort, and Quick Sort.",
+                  "Unit V details Heaps and Hashing, including heap operations, HeapSort, hash functions, hash tables, open hashing (separate chaining), and closed hashing (linear probing, quadratic probing, double hashing).",
+                  "Unit VI covers Graph traversal algorithms (BFS, DFS) and shortest path algorithms (Dijkstra’s, Bellman-Ford, Floyd Warshall).",
+                  "Course outcomes emphasize understanding complexity, utilizing linked lists, stacks, queues, recursion, trees, heaps, hashing, and emerging data structures.",
+                  "Practical sessions involve implementing arrays, searching, sorting, linked lists, doubly linked lists, stacks, queues, recursion, recursive sorting, trees, BST, and heaps."
+                ],
+                "highlights": [
+                  {
+                    "label": "Core Focus",
+                    "value": "Data Structures and Algorithms"
+                  },
+                  {
+                    "label": "Course Code",
+                    "value": "CSE205"
+                  },
+                  {
+                    "label": "Primary Textbook",
+                    "value": "DATA STRUCTURES by SEYMOUR LIPSCHUTZ"
+                  }
+                ],
+                "used_external_info": false,
+                "external_info_notice": "",
+                "doc_name": "DSA Syllabus.PDF",
+                "doc_names": [
+                  "DSA Syllabus.PDF"
+                ]
+              },
+              "created_at": "2026-12-05T15:46:28.331642"
+            },
+            {
+              "id": "msg_12b0a37b",
+              "role": "tool",
+              "tool_type": "mcq",
+              "artifact_id": "art_1796465802150_e26ead",
+              "data": {
+                "doc_name": "DSA Syllabus.PDF",
+                "title": "Practice Quiz: DSA Syllabus.PDF",
+                "total_questions": 5,
+                "used_external_info": false,
+                "external_info_notice": "",
+                "questions": [
+                  {
+                    "id": 1,
+                    "question": "Which of the following sorting techniques are explicitly listed under Unit I of the syllabus?",
+                    "options": {
+                      "A": "Merge sort and Quick sort",
+                      "B": "Bubble sort, Insertion sort, and Selection sort",
+                      "C": "HeapSort",
+                      "D": "Recursive sorting techniques"
+                    },
+                    "correct_answer": "B",
+                    "explanation": "Unit I of the syllabus explicitly lists Bubble sort, Insertion sort, and Selection sort under Sorting and Searching.",
+                    "topic": "Sorting and Searching",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 2,
+                    "question": "According to Unit V, which of the following is categorized as closed hashing (open addressing)?",
+                    "options": {
+                      "A": "Separate chaining",
+                      "B": "Open hashing",
+                      "C": "Linear probing, quadratic probing and double hashing",
+                      "D": "Hash functions"
+                    },
+                    "correct_answer": "C",
+                    "explanation": "Unit V states that closed hashing (open addressing) includes linear probing, quadratic probing, and double hashing.",
+                    "topic": "Heaps and Hashing",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 3,
+                    "question": "Which of the following shortest path algorithms are included in Unit VI of the course?",
+                    "options": {
+                      "A": "Dijkstra's Algorithm, Bellman-Ford Algorithm, and Floyd Warshall Algorithm",
+                      "B": "Prim's Algorithm and Kruskal's Algorithm",
+                      "C": "Breadth-First Search and Depth-First Search",
+                      "D": "Quick sort and Merge sort"
+                    },
+                    "correct_answer": "A",
+                    "explanation": "Unit VI explicitly lists Dijkstra's Algorithm, Bellman-Ford Algorithm, and Floyd Warshall Algorithm as shortest path algorithms.",
+                    "topic": "Graphs",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 4,
+                    "question": "Header linked lists are covered under which unit of the syllabus?",
+                    "options": {
+                      "A": "Unit I",
+                      "B": "Unit II",
+                      "C": "Unit III",
+                      "D": "Unit IV"
+                    },
+                    "correct_answer": "B",
+                    "explanation": "Unit II covers Linked Lists, including Introduction, Memory representation, Allocation, Traversal, Insertion, Deletion, Header linked lists (Grounded and Circular), and Two-way lists.",
+                    "topic": "Linked Lists",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 5,
+                    "question": "What are the lecture, tutorial, and practical (L-T-P) hours and total credits for the course CSE205?",
+                    "options": {
+                      "A": "L:3 T:1 P:1 Credits:3",
+                      "B": "L:4 T:0 P:0 Credits:4",
+                      "C": "L:3 T:0 P:2 Credits:4",
+                      "D": "L:2 T:1 P:2 Credits:4"
+                    },
+                    "correct_answer": "C",
+                    "explanation": "The course details specify L:3 T:0 P:2 with Credits:4.",
+                    "topic": "Course Structure",
+                    "uses_external_info": false
+                  }
+                ],
+                "doc_names": [
+                  "DSA Syllabus.PDF"
+                ]
+              },
+              "created_at": "2026-12-05T15:46:42.148843"
+            },
+            {
+              "id": "msg_90b20e0f",
+              "role": "tool",
+              "tool_type": "flashcards",
+              "artifact_id": "art_1796465808244_3af7f8",
+              "data": {
+                "doc_name": "DSA Syllabus.PDF",
+                "title": "Flashcard Deck: DSA Syllabus.PDF",
+                "used_external_info": false,
+                "external_info_notice": "",
+                "flashcards": [
+                  {
+                    "id": 1,
+                    "front": "What are the three asymptotic notations covered in Unit I for complexity analysis?",
+                    "back": "Omega Notation, Theta Notation, and Big O notation.",
+                    "tag": "Unit I / Concept",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 2,
+                    "front": "Which sorting techniques are covered under Unit I of the syllabus?",
+                    "back": "Bubble sort, Insertion sort, and Selection sort.",
+                    "tag": "Unit I / Sorting",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 3,
+                    "front": "What are the two types of header linked lists mentioned in Unit II?",
+                    "back": "Grounded and Circular header linked lists.",
+                    "tag": "Unit II / Linked Lists",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 4,
+                    "front": "What arithmetic expression notation is studied under Stacks in Unit III?",
+                    "back": "Polish notation (including evaluation and transformation of expressions).",
+                    "tag": "Unit III / Stacks",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 5,
+                    "front": "Name the three shortest path algorithms covered in Unit VI (Graphs).",
+                    "back": "Dijkstra's Algorithm, Bellman-Ford Algorithm, and Floyd Warshall Algorithm.",
+                    "tag": "Unit VI / Graphs",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 6,
+                    "front": "What are the two collision resolution methods under closed hashing (open addressing) in Unit V?",
+                    "back": "Linear probing and quadratic probing (along with double hashing).",
+                    "tag": "Unit V / Hashing",
+                    "uses_external_info": false
+                  }
+                ],
+                "doc_names": [
+                  "DSA Syllabus.PDF"
+                ]
+              },
+              "created_at": "2026-12-05T15:46:48.243086"
+            },
+            {
+              "id": "msg_fb781c1b",
+              "role": "tool",
+              "tool_type": "cheatsheet",
+              "artifact_id": "art_1796465813654_8fa101",
+              "data": {
+                "doc_name": "DSA Syllabus.PDF",
+                "title": "High-Yield Cheat Sheet: DSA Syllabus.PDF",
+                "used_external_info": true,
+                "external_info_notice": "External information was used to supply standard definitions and basic algorithmic rules for data structures and algorithms named in the syllabus document.",
+                "overview": "This cheat sheet covers essential concepts of Data Structures and Algorithms including complexity analysis, linear structures, trees, heaps, hashing, and graph algorithms.",
+                "core_definitions": [
+                  {
+                    "term": "Big O Notation",
+                    "definition": "A mathematical notation that describes the upper bound of an algorithm's running time.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Linked List",
+                    "definition": "A linear data structure where elements are stored in nodes containing data and a reference to the next node.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Stack",
+                    "definition": "A collection that follows the Last-In-First-Out (LIFO) principle for insertions and deletions.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Queue",
+                    "definition": "A collection that follows the First-In-First-Out (FIFO) principle for data processing.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Binary Search Tree",
+                    "definition": "A node-based binary tree where the left subtree contains smaller keys and the right subtree contains larger keys.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Hashing",
+                    "definition": "A technique that maps data of arbitrary size to fixed-size values using a hash function.",
+                    "uses_external_info": true
+                  }
+                ],
+                "key_formulas_or_rules": [
+                  {
+                    "name": "Time Complexity Analysis",
+                    "detail": "Measured using Big O, Omega, and Theta notations to evaluate time and space trade-offs.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Linear Search Complexity",
+                    "detail": "O(n) time complexity, where n is the number of elements in the array.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Binary Search Complexity",
+                    "detail": "O(log n) time complexity, applicable to sorted arrays by repeatedly dividing the search interval in half.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Sorting Algorithms Complexity",
+                    "detail": "Bubble, Insertion, Selection sorts run in O(n^2) average time, while Merge and Quick sorts run in O(n log n) average time.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Graph Traversal",
+                    "detail": "BFS uses a Queue for level-order traversal, and DFS uses a Stack (or recursion) for depth-first traversal.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Shortest Path Algorithms",
+                    "detail": "Dijkstra, Bellman-Ford, and Floyd-Warshall algorithms find the shortest paths between nodes in a graph.",
+                    "uses_external_info": true
+                  }
+                ],
+                "common_pitfalls": [
+                  "Confusing LIFO (Stack) with FIFO (Queue) principles during implementation.",
+                  "Forgetting to handle pointer updates correctly during Linked List insertions and deletions.",
+                  "Neglecting base cases in recursive algorithms like Towers of Hanoi or tree traversals, causing infinite recursion."
+                ],
+                "quick_tips": [
+                  "Always analyze both time and space complexity when evaluating data structures.",
+                  "Use Binary Search only when the input array or list is already sorted.",
+                  "Remember collision resolution techniques (linear probing, quadratic probing, double hashing, and separate chaining) when studying hashing."
+                ],
+                "doc_names": [
+                  "DSA Syllabus.PDF"
+                ]
+              },
+              "created_at": "2026-12-05T15:46:53.652763"
+            }
+          ],
+          "artifacts": [
+            {
+              "id": "art_1796465788334_7cc1f7",
+              "tool_type": "summary",
+              "title": "Document Summary: CSE205 Data Structures and Algorithms Syllabus",
+              "doc_name": "DSA Syllabus.PDF",
+              "doc_names": [
+                "DSA Syllabus.PDF"
+              ],
+              "created_at": "2026-12-05T15:46:28.331642",
+              "data": {
+                "title": "Document Summary: CSE205 Data Structures and Algorithms Syllabus",
+                "badge": "Course Syllabus",
+                "executive_summary": "This document outlines the comprehensive syllabus, course outcomes, units of study, and practical lab experiments for the Data Structures and Algorithms (CSE205) course.",
+                "key_points": [
+                  "Course details include 3 lecture hours, 0 tutorial hours, 2 practical hours, and 4 credits.",
+                  "Unit I covers time and space complexity, asymptotic notations (Omega, Theta, Big O), arrays, and elementary sorting and searching algorithms like bubble, insertion, selection, linear, and binary search.",
+                  "Unit II focuses on Linked Lists, covering memory representation, allocation, traversal, insertion, deletion, header linked lists (grounded and circular), and two-way lists.",
+                  "Unit III examines Stacks and Queues, including array/list representations, stack operations, arithmetic expressions (polish notation), priority queues, and deques.",
+                  "Unit IV explores Recursion and Trees, covering binary trees, memory representation, Binary Search Trees (BST), tree traversals, Towers of Hanoi, Merge Sort, and Quick Sort.",
+                  "Unit V details Heaps and Hashing, including heap operations, HeapSort, hash functions, hash tables, open hashing (separate chaining), and closed hashing (linear probing, quadratic probing, double hashing).",
+                  "Unit VI covers Graph traversal algorithms (BFS, DFS) and shortest path algorithms (Dijkstra’s, Bellman-Ford, Floyd Warshall).",
+                  "Course outcomes emphasize understanding complexity, utilizing linked lists, stacks, queues, recursion, trees, heaps, hashing, and emerging data structures.",
+                  "Practical sessions involve implementing arrays, searching, sorting, linked lists, doubly linked lists, stacks, queues, recursion, recursive sorting, trees, BST, and heaps."
+                ],
+                "highlights": [
+                  {
+                    "label": "Core Focus",
+                    "value": "Data Structures and Algorithms"
+                  },
+                  {
+                    "label": "Course Code",
+                    "value": "CSE205"
+                  },
+                  {
+                    "label": "Primary Textbook",
+                    "value": "DATA STRUCTURES by SEYMOUR LIPSCHUTZ"
+                  }
+                ],
+                "used_external_info": false,
+                "external_info_notice": "",
+                "doc_name": "DSA Syllabus.PDF",
+                "doc_names": [
+                  "DSA Syllabus.PDF"
+                ]
+              }
+            },
+            {
+              "id": "art_1796465802150_e26ead",
+              "tool_type": "mcq",
+              "title": "Practice Quiz: DSA Syllabus.PDF",
+              "doc_name": "DSA Syllabus.PDF",
+              "doc_names": [
+                "DSA Syllabus.PDF"
+              ],
+              "created_at": "2026-12-05T15:46:42.148843",
+              "data": {
+                "doc_name": "DSA Syllabus.PDF",
+                "title": "Practice Quiz: DSA Syllabus.PDF",
+                "total_questions": 5,
+                "used_external_info": false,
+                "external_info_notice": "",
+                "questions": [
+                  {
+                    "id": 1,
+                    "question": "Which of the following sorting techniques are explicitly listed under Unit I of the syllabus?",
+                    "options": {
+                      "A": "Merge sort and Quick sort",
+                      "B": "Bubble sort, Insertion sort, and Selection sort",
+                      "C": "HeapSort",
+                      "D": "Recursive sorting techniques"
+                    },
+                    "correct_answer": "B",
+                    "explanation": "Unit I of the syllabus explicitly lists Bubble sort, Insertion sort, and Selection sort under Sorting and Searching.",
+                    "topic": "Sorting and Searching",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 2,
+                    "question": "According to Unit V, which of the following is categorized as closed hashing (open addressing)?",
+                    "options": {
+                      "A": "Separate chaining",
+                      "B": "Open hashing",
+                      "C": "Linear probing, quadratic probing and double hashing",
+                      "D": "Hash functions"
+                    },
+                    "correct_answer": "C",
+                    "explanation": "Unit V states that closed hashing (open addressing) includes linear probing, quadratic probing, and double hashing.",
+                    "topic": "Heaps and Hashing",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 3,
+                    "question": "Which of the following shortest path algorithms are included in Unit VI of the course?",
+                    "options": {
+                      "A": "Dijkstra's Algorithm, Bellman-Ford Algorithm, and Floyd Warshall Algorithm",
+                      "B": "Prim's Algorithm and Kruskal's Algorithm",
+                      "C": "Breadth-First Search and Depth-First Search",
+                      "D": "Quick sort and Merge sort"
+                    },
+                    "correct_answer": "A",
+                    "explanation": "Unit VI explicitly lists Dijkstra's Algorithm, Bellman-Ford Algorithm, and Floyd Warshall Algorithm as shortest path algorithms.",
+                    "topic": "Graphs",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 4,
+                    "question": "Header linked lists are covered under which unit of the syllabus?",
+                    "options": {
+                      "A": "Unit I",
+                      "B": "Unit II",
+                      "C": "Unit III",
+                      "D": "Unit IV"
+                    },
+                    "correct_answer": "B",
+                    "explanation": "Unit II covers Linked Lists, including Introduction, Memory representation, Allocation, Traversal, Insertion, Deletion, Header linked lists (Grounded and Circular), and Two-way lists.",
+                    "topic": "Linked Lists",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 5,
+                    "question": "What are the lecture, tutorial, and practical (L-T-P) hours and total credits for the course CSE205?",
+                    "options": {
+                      "A": "L:3 T:1 P:1 Credits:3",
+                      "B": "L:4 T:0 P:0 Credits:4",
+                      "C": "L:3 T:0 P:2 Credits:4",
+                      "D": "L:2 T:1 P:2 Credits:4"
+                    },
+                    "correct_answer": "C",
+                    "explanation": "The course details specify L:3 T:0 P:2 with Credits:4.",
+                    "topic": "Course Structure",
+                    "uses_external_info": false
+                  }
+                ],
+                "doc_names": [
+                  "DSA Syllabus.PDF"
+                ]
+              }
+            },
+            {
+              "id": "art_1796465808244_3af7f8",
+              "tool_type": "flashcards",
+              "title": "Flashcard Deck: DSA Syllabus.PDF",
+              "doc_name": "DSA Syllabus.PDF",
+              "doc_names": [
+                "DSA Syllabus.PDF"
+              ],
+              "created_at": "2026-12-05T15:46:48.243086",
+              "data": {
+                "doc_name": "DSA Syllabus.PDF",
+                "title": "Flashcard Deck: DSA Syllabus.PDF",
+                "used_external_info": false,
+                "external_info_notice": "",
+                "flashcards": [
+                  {
+                    "id": 1,
+                    "front": "What are the three asymptotic notations covered in Unit I for complexity analysis?",
+                    "back": "Omega Notation, Theta Notation, and Big O notation.",
+                    "tag": "Unit I / Concept",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 2,
+                    "front": "Which sorting techniques are covered under Unit I of the syllabus?",
+                    "back": "Bubble sort, Insertion sort, and Selection sort.",
+                    "tag": "Unit I / Sorting",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 3,
+                    "front": "What are the two types of header linked lists mentioned in Unit II?",
+                    "back": "Grounded and Circular header linked lists.",
+                    "tag": "Unit II / Linked Lists",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 4,
+                    "front": "What arithmetic expression notation is studied under Stacks in Unit III?",
+                    "back": "Polish notation (including evaluation and transformation of expressions).",
+                    "tag": "Unit III / Stacks",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 5,
+                    "front": "Name the three shortest path algorithms covered in Unit VI (Graphs).",
+                    "back": "Dijkstra's Algorithm, Bellman-Ford Algorithm, and Floyd Warshall Algorithm.",
+                    "tag": "Unit VI / Graphs",
+                    "uses_external_info": false
+                  },
+                  {
+                    "id": 6,
+                    "front": "What are the two collision resolution methods under closed hashing (open addressing) in Unit V?",
+                    "back": "Linear probing and quadratic probing (along with double hashing).",
+                    "tag": "Unit V / Hashing",
+                    "uses_external_info": false
+                  }
+                ],
+                "doc_names": [
+                  "DSA Syllabus.PDF"
+                ]
+              }
+            },
+            {
+              "id": "art_1796465813654_8fa101",
+              "tool_type": "cheatsheet",
+              "title": "High-Yield Cheat Sheet: DSA Syllabus.PDF",
+              "doc_name": "DSA Syllabus.PDF",
+              "doc_names": [
+                "DSA Syllabus.PDF"
+              ],
+              "created_at": "2026-12-05T15:46:53.652763",
+              "data": {
+                "doc_name": "DSA Syllabus.PDF",
+                "title": "High-Yield Cheat Sheet: DSA Syllabus.PDF",
+                "used_external_info": true,
+                "external_info_notice": "External information was used to supply standard definitions and basic algorithmic rules for data structures and algorithms named in the syllabus document.",
+                "overview": "This cheat sheet covers essential concepts of Data Structures and Algorithms including complexity analysis, linear structures, trees, heaps, hashing, and graph algorithms.",
+                "core_definitions": [
+                  {
+                    "term": "Big O Notation",
+                    "definition": "A mathematical notation that describes the upper bound of an algorithm's running time.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Linked List",
+                    "definition": "A linear data structure where elements are stored in nodes containing data and a reference to the next node.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Stack",
+                    "definition": "A collection that follows the Last-In-First-Out (LIFO) principle for insertions and deletions.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Queue",
+                    "definition": "A collection that follows the First-In-First-Out (FIFO) principle for data processing.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Binary Search Tree",
+                    "definition": "A node-based binary tree where the left subtree contains smaller keys and the right subtree contains larger keys.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "term": "Hashing",
+                    "definition": "A technique that maps data of arbitrary size to fixed-size values using a hash function.",
+                    "uses_external_info": true
+                  }
+                ],
+                "key_formulas_or_rules": [
+                  {
+                    "name": "Time Complexity Analysis",
+                    "detail": "Measured using Big O, Omega, and Theta notations to evaluate time and space trade-offs.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Linear Search Complexity",
+                    "detail": "O(n) time complexity, where n is the number of elements in the array.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Binary Search Complexity",
+                    "detail": "O(log n) time complexity, applicable to sorted arrays by repeatedly dividing the search interval in half.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Sorting Algorithms Complexity",
+                    "detail": "Bubble, Insertion, Selection sorts run in O(n^2) average time, while Merge and Quick sorts run in O(n log n) average time.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Graph Traversal",
+                    "detail": "BFS uses a Queue for level-order traversal, and DFS uses a Stack (or recursion) for depth-first traversal.",
+                    "uses_external_info": true
+                  },
+                  {
+                    "name": "Shortest Path Algorithms",
+                    "detail": "Dijkstra, Bellman-Ford, and Floyd-Warshall algorithms find the shortest paths between nodes in a graph.",
+                    "uses_external_info": true
+                  }
+                ],
+                "common_pitfalls": [
+                  "Confusing LIFO (Stack) with FIFO (Queue) principles during implementation.",
+                  "Forgetting to handle pointer updates correctly during Linked List insertions and deletions.",
+                  "Neglecting base cases in recursive algorithms like Towers of Hanoi or tree traversals, causing infinite recursion."
+                ],
+                "quick_tips": [
+                  "Always analyze both time and space complexity when evaluating data structures.",
+                  "Use Binary Search only when the input array or list is already sorted.",
+                  "Remember collision resolution techniques (linear probing, quadratic probing, double hashing, and separate chaining) when studying hashing."
+                ],
+                "doc_names": [
+                  "DSA Syllabus.PDF"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
